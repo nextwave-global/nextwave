@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -41,6 +41,28 @@ type Phase =
   | "registered_pay_pending"
   | "registered_paid";
 
+type StoredRegistration = {
+  payment_status?: unknown;
+  payment_reference?: unknown;
+  meeting_access_token?: unknown;
+};
+
+function getServerSnapshot() {
+  return null;
+}
+
+function parseStoredRegistration(raw: string | null): StoredRegistration | null {
+  if (!raw) return null;
+  try {
+    const value: unknown = JSON.parse(raw);
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+      ? (value as StoredRegistration)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function EventDetailClient({ event }: { event: DbEvent }) {
   const status = computedStatus(event);
   const regOpen = isRegistrationOpen(event);
@@ -65,27 +87,56 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
   const [reference, setReference] = useState<string | null>(null);
   const [joinToken, setJoinToken] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!event.slug) return;
-    try {
-      const raw = localStorage.getItem(`nw_reg_${event.slug}`);
-      if (raw) {
-        const saved = JSON.parse(raw);
-        if (saved?.payment_status === "pending" && saved?.payment_reference) {
-          setPhase("registered_pay_pending");
-          setReference(saved.payment_reference);
-        } else if (
-          saved?.payment_status === "verified" &&
-          saved?.meeting_access_token
-        ) {
-          setPhase("registered_paid");
-          setJoinToken(saved.meeting_access_token);
-        } else if (saved?.payment_status === "not_required") {
-          setPhase("registered_free");
+  const storageKey = event.slug ? `nw_reg_${event.slug}` : null;
+  const subscribeToStorage = useCallback(
+    (onStoreChange: () => void) => {
+      if (!storageKey) return () => {};
+      const handleStorage = (storageEvent: StorageEvent) => {
+        if (storageEvent.key === storageKey || storageEvent.key === null) {
+          onStoreChange();
         }
-      }
-    } catch {}
-  }, [event.slug]);
+      };
+      window.addEventListener("storage", handleStorage);
+      return () => window.removeEventListener("storage", handleStorage);
+    },
+    [storageKey],
+  );
+  const getStorageSnapshot = useCallback(() => {
+    if (!storageKey) return null;
+    try {
+      return localStorage.getItem(storageKey);
+    } catch {
+      return null;
+    }
+  }, [storageKey]);
+  const storedRegistration = parseStoredRegistration(
+    useSyncExternalStore(
+      subscribeToStorage,
+      getStorageSnapshot,
+      getServerSnapshot,
+    ),
+  );
+  const restoredPhase: Phase =
+    storedRegistration?.payment_status === "pending" &&
+    typeof storedRegistration.payment_reference === "string"
+      ? "registered_pay_pending"
+      : storedRegistration?.payment_status === "verified" &&
+          typeof storedRegistration.meeting_access_token === "string"
+        ? "registered_paid"
+        : storedRegistration?.payment_status === "not_required"
+          ? "registered_free"
+          : "idle";
+  const displayPhase = phase === "idle" ? restoredPhase : phase;
+  const displayReference =
+    reference ??
+    (typeof storedRegistration?.payment_reference === "string"
+      ? storedRegistration.payment_reference
+      : null);
+  const displayJoinToken =
+    joinToken ??
+    (typeof storedRegistration?.meeting_access_token === "string"
+      ? storedRegistration.meeting_access_token
+      : null);
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
@@ -276,7 +327,7 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
             className="lg:col-span-2 lg:sticky lg:top-24 self-start"
           >
             <div className="bg-[#1a1a1a] border border-[#333333] rounded-2xl p-6">
-              {phase === "registered_pay_pending" && (
+              {displayPhase === "registered_pay_pending" && (
                 <div>
                   <div className="flex items-center gap-2 mb-3">
                     <CreditCard className="w-4 h-4 text-[#c9a84c]" />
@@ -294,7 +345,7 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
                       Your reference
                     </p>
                     <p className="text-sm text-[#c9a84c] font-mono break-all">
-                      {reference}
+                      {displayReference}
                     </p>
                   </div>
 
@@ -307,7 +358,7 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
                 </div>
               )}
 
-              {phase === "registered_paid" && joinToken && (
+              {displayPhase === "registered_paid" && displayJoinToken && (
                 <div className="text-center py-4">
                   <CheckCircle className="w-10 h-10 text-green-400 mx-auto mb-3" />
                   <h3 className="text-xl font-bold text-white mb-2">
@@ -317,7 +368,7 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
                     Your payment is confirmed. Use the button below to join.
                   </p>
                   <a
-                    href={`/api/meeting/${joinToken}`}
+                    href={`/api/meeting/${displayJoinToken}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] font-bold rounded-full text-sm transition-all touch-manipulation"
@@ -327,7 +378,7 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
                 </div>
               )}
 
-              {phase === "registered_free" && (
+              {displayPhase === "registered_free" && (
                 <div className="text-center py-4">
                   <CheckCircle className="w-10 h-10 text-[#c9a84c] mx-auto mb-3" />
                   <h3 className="text-xl font-bold text-white mb-2">
@@ -349,7 +400,7 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
                 </div>
               )}
 
-              {phase === "idle" && (
+              {displayPhase === "idle" && (
                 <>
                   {!regOpen ? (
                     <div className="text-center py-6">

@@ -104,12 +104,15 @@ export async function PATCH(
     if (status === "confirmed" || status === "cancelled") {
       try {
         const emailService = getEmailService();
+        const event = Array.isArray(registration.event)
+          ? registration.event[0]
+          : registration.event;
         await emailService.sendConfirmationEmail({
           email: registration.email,
           fullName: registration.full_name,
-          eventTitle: (registration as any).event?.title ?? "Event",
-          eventDate: (registration as any).event?.date ?? "",
-          eventVenue: (registration as any).event?.venue ?? "",
+          eventTitle: event?.title ?? "Event",
+          eventDate: event?.date ?? "",
+          eventVenue: event?.venue ?? "",
         });
       } catch (err) {
         console.error("⚠️ Status email failed:", err);

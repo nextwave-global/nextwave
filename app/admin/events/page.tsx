@@ -32,7 +32,6 @@ export default function AdminEventsPage() {
   const [editing, setEditing] = useState<DbEvent | null>(null);
 
   const load = async () => {
-    setLoading(true);
     try {
       const r = await fetch("/api/events", { cache: "no-store" });
       const d = await r.json();
@@ -43,13 +42,18 @@ export default function AdminEventsPage() {
   };
 
   useEffect(() => {
-    load();
+    void load();
   }, []);
+
+  const reload = async () => {
+    setLoading(true);
+    await load();
+  };
 
   const del = async (id: string) => {
     if (!confirm("Delete this event and all its registrations?")) return;
     const r = await fetch(`/api/admin/events?id=${id}`, { method: "DELETE" });
-    if (r.ok) load();
+    if (r.ok) void reload();
     else alert("Failed to delete");
   };
 
@@ -94,7 +98,7 @@ export default function AdminEventsPage() {
             initial={editing}
             onSaved={() => {
               closeForm();
-              load();
+              void reload();
             }}
             onCancel={closeForm}
           />

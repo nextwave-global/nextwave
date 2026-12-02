@@ -19,19 +19,22 @@ export async function GET(request: NextRequest) {
     const { data, error } = await query;
     if (error) throw error;
 
-    const registrations = (data ?? []).map((r: any) => ({
-      id: r.id,
-      fullName: r.full_name,
-      email: r.email,
-      phone: r.phone,
-      status: r.status,
-      createdAt: r.created_at,
-      event: {
-        id: r.event?.id ?? r.event_id,
-        title: r.event?.title ?? "Unknown",
-        date: r.event?.date ?? "",
-      },
-    }));
+    const registrations = (data ?? []).map((r) => {
+      const event = Array.isArray(r.event) ? r.event[0] : r.event;
+      return {
+        id: r.id,
+        fullName: r.full_name,
+        email: r.email,
+        phone: r.phone,
+        status: r.status,
+        createdAt: r.created_at,
+        event: {
+          id: event?.id ?? r.event_id,
+          title: event?.title ?? "Unknown",
+          date: event?.date ?? "",
+        },
+      };
+    });
 
     return NextResponse.json({ registrations });
   } catch (error) {

@@ -3,6 +3,32 @@ import { supabaseAdmin } from "@/lib/supabase-server";
 import { slugify } from "@/lib/events";
 import type { Speaker } from "@/types/db";
 
+function isSpeakerInput(
+  value: unknown,
+): value is Record<string, unknown> & { name: string } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    "name" in value &&
+    typeof value.name === "string" &&
+    value.name.trim().length > 0
+  );
+}
+
+function normalizeSocials(value: unknown): Speaker["socials"] {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return {};
+  }
+
+  const socials: NonNullable<Speaker["socials"]> = {};
+  for (const key of ["linkedin", "x", "whatsapp", "website"] as const) {
+    const url = Reflect.get(value, key);
+    if (typeof url === "string") socials[key] = url;
+  }
+  return socials;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -56,13 +82,15 @@ export async function POST(request: NextRequest) {
     // Normalize speakers → objects
     const normalizedSpeakers: Speaker[] = Array.isArray(speakers_data)
       ? speakers_data
-          .filter((s: any) => s && (s.name || "").trim())
-          .map((s: any) => ({
-            name: String(s.name).trim(),
-            title: s.title ? String(s.title).trim() : "",
-            bio: s.bio ? String(s.bio).trim() : "",
-            photo: s.photo || null,
-            socials: s.socials || {},
+          .filter(isSpeakerInput)
+          .map((speaker) => ({
+            name: speaker.name.trim(),
+            title:
+              typeof speaker.title === "string" ? speaker.title.trim() : "",
+            bio: typeof speaker.bio === "string" ? speaker.bio.trim() : "",
+            photo:
+              typeof speaker.photo === "string" ? speaker.photo : null,
+            socials: normalizeSocials(speaker.socials),
           }))
       : [];
 
