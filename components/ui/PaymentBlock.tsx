@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Copy, Check, CreditCard, Info } from "lucide-react";
 import type { PaymentInfo } from "@/types/db";
 import { formatMoney } from "@/lib/events";
+import { copyText } from "@/lib/clipboard";
 
 export function PaymentBlock({ payment }: { payment: PaymentInfo }) {
   const [copied, setCopied] = useState<string | null>(null);
@@ -25,11 +26,12 @@ export function PaymentBlock({ payment }: { payment: PaymentInfo }) {
 
   if (rows.length === 0) return null;
 
-  const copy = (label: string, value: string) => {
-    navigator.clipboard.writeText(value).then(() => {
+  const copy = async (label: string, value: string) => {
+    const ok = await copyText(value);
+    if (ok) {
       setCopied(label);
       setTimeout(() => setCopied(null), 1500);
-    });
+    }
   };
 
   return (
