@@ -217,3 +217,16 @@ export function formatMoney(
     return `${currency} ${amount}`;
   }
 }
+
+export function newPaymentReference(slug: string): string {
+  const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+  return `NW-${slug.slice(0, 8).toUpperCase()}-${rand}`;
+}
+
+export function newMeetingToken(): string {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
