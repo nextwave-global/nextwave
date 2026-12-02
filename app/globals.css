@@ -63,3 +63,60 @@ html {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============================================
+   Legacy browser fallbacks
+   Safari < 14.1 (flex gap), Safari < 15 (aspect-ratio),
+   Safari < 15.4 (focus-visible), Safari < 18 (backdrop-filter)
+   ============================================ */
+
+/* Focus ring fallback — Safari < 15.4 ignores :focus-visible */
+*:focus {
+  outline: 2px solid var(--nw-gold);
+  outline-offset: 2px;
+}
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+*:focus-visible {
+  outline: 2px solid var(--nw-gold);
+  outline-offset: 2px;
+}
+
+/* backdrop-filter prefix — Safari < 18 requires -webkit- */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .backdrop-blur-sm {
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .backdrop-blur {
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .backdrop-blur-xl {
+    -webkit-backdrop-filter: blur(24px);
+  }
+}
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .backdrop-blur-sm,
+  .backdrop-blur,
+  .backdrop-blur-xl {
+    background-color: rgba(13, 13, 13, 0.95);
+  }
+}
+
+/* Flex gap fallback — Safari < 14.1. `aspect-ratio` shipped
+   in the same Safari version (14.1), so use it as the version proxy. */
+@supports not (aspect-ratio: 1 / 1) {
+  .footer-icon-row > * {
+    margin-right: 12px;
+  }
+  .footer-icon-row > *:last-child {
+    margin-right: 0;
+  }
+}
+
+/* Momentum scrolling on iOS < 13 for horizontal galleries */
+.scrollbar-custom {
+  -webkit-overflow-scrolling: touch;
+}
