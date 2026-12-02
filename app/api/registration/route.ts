@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { getEmailService } from "@/lib/resend";
-import { formatEventDate } from "@/lib/events";
+import {
+  formatEventDate,
+  newPaymentReference,
+  newMeetingToken,
+  formatMoney,
+} from "@/lib/events";
 
 export async function POST(request: NextRequest) {
   try {
@@ -71,6 +76,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const requiresPayment = !!event.payment_required;
+    const reference = requiresPayment ? newPaymentReference(event.slug) : null;
+    const meetingToken = newMeetingToken();
+
     // Insert
     const { data: registration, error: insertErr } = await supabaseAdmin
       .from("registrations")
@@ -80,6 +89,9 @@ export async function POST(request: NextRequest) {
         phone: cleanPhone,
         event_id: eventId,
         status: "confirmed",
+        payment_status: requiresPayment ? "pending" : "not_required",
+        payment_reference: reference,
+        meeting_access_token: meetingToken,
       })
       .select()
       .single();
@@ -101,14 +113,55 @@ export async function POST(request: NextRequest) {
     try {
       const emailService = getEmailService();
 
-      await emailService.sendConfirmationEmail({
-        email: registration.email,
-        fullName: registration.full_name,
-        eventTitle: event.title,
-        eventDate: eventDateStr,
-        eventVenue: event.venue,
-        phone: registration.phone ?? undefined,
-      });
+      if (requiresPayment) {
+        await emailService.sendPaymentInstructions({
+          email: registration.email,
+          fullName: registration.full_name,
+          eventTitle: event.title,
+          eventDate: eventDateStr,
+          eventVenue: event.venue,
+          phone: registration.phone ?? undefined,
+          amount: formatMoney(
+            event.payment_amount,
+            event.payment_currency ?? "NGN",
+          ),
+          bankName: event.payment_bank_name ?? "",
+          accountName: event.payment_account_name ?? "",
+          accountNumber: event.payment_account_number ?? "",
+          reference: reference!,
+          instructions: event.payment_instructions ?? undefined,
+        });
+      } else {
+        const baseUrl =
+          process.env.NEXT_PUBLIC_BASE_URL ||
+          process.env.NEXT_PUBLIC_APP_URL ||
+          "";
+        const joinUrl =
+          event.meeting_url && baseUrl
+            ? `${baseUrl}/api/meeting/${meetingToken}`
+            : "";
+
+        if (joinUrl) {
+          await emailService.sendMeetingAccess({
+            email: registration.email,
+            fullName: registration.full_name,
+            eventTitle: event.title,
+            eventDate: eventDateStr,
+            eventVenue: event.venue,
+            joinUrl,
+            notes: event.meeting_notes ?? undefined,
+          });
+        } else {
+          await emailService.sendConfirmationEmail({
+            email: registration.email,
+            fullName: registration.full_name,
+            eventTitle: event.title,
+            eventDate: eventDateStr,
+            eventVenue: event.venue,
+            phone: registration.phone ?? undefined,
+          });
+        }
+      }
 
       await emailService.sendAdminNotification({
         email: registration.email,
@@ -124,8 +177,18 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      registration,
-      message: "Registration successful! Check your email for confirmation.",
+      registration: {
+        id: registration.id,
+        fullName: registration.full_name,
+        email: registration.email,
+        payment_status: registration.payment_status,
+        payment_reference: registration.payment_reference,
+        meeting_access_token: registration.meeting_access_token,
+      },
+      requiresPayment,
+      message: requiresPayment
+        ? "Registered! Check your email for payment details."
+        : "You're in! Check your email for the meeting link.",
     });
   } catch (error) {
     console.error("❌ Registration error:", error);
