@@ -201,3 +201,19 @@ export function sortEvents(events: DbEvent[]): DbEvent[] {
     return da - db; // soonest upcoming first
   });
 }
+
+export function formatMoney(
+  amount: number | null | undefined,
+  currency = "NGN",
+) {
+  if (amount == null) return "";
+  try {
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  } catch {
+    return `${currency} ${amount}`;
+  }
+}
