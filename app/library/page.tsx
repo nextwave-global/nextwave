@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import Footer from "@/components/layout/Footer";
 import { LIBRARY_ITEMS } from "@/data/library";
 import {
   Search,
@@ -65,7 +66,7 @@ export default function LibraryPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-12">
         <div className="text-center mb-8 md:mb-12">
           <div className="inline-flex items-center gap-2 text-[#c9a84c] text-xs font-bold uppercase tracking-widest bg-[#c9a84c]/10 px-4 py-2 rounded-full mb-4 border border-[#c9a84c]/20">
             <Sparkles className="w-4 h-4" />
@@ -196,7 +197,8 @@ export default function LibraryPage() {
             </a>
           </div>
         </div>
-      </div>
+      </main>
+      <Footer />
     </div>
   );
 }

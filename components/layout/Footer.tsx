@@ -5,11 +5,11 @@ import {
   Mail,
   MapPin,
   ArrowUp,
-  Sparkles,
   BookOpen,
   GraduationCap,
   ExternalLink,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 const ACADEMY_URL =
@@ -17,50 +17,55 @@ const ACADEMY_URL =
   "https://nextwaveglobalacademy.vercel.app/";
 
 export default function Footer() {
-  const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
-
   return (
-    <footer className="bg-[#0d0d0d] border-t border-[#333333] overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        {/* Top: brand + connect */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 mb-10">
-          {/* Brand */}
-          <div className="min-w-0">
-            <Link href="/" className="inline-block mb-4">
-              <h3 className="text-xl md:text-2xl font-bold uppercase tracking-tight text-white">
+    <footer className="border-t border-white/10 bg-[#090909] text-white">
+      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6 md:py-16 lg:px-8">
+        <div className="grid gap-8 md:grid-cols-12 md:gap-8">
+          <div className="md:col-span-5">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-3 touch-manipulation"
+              aria-label="NextWave Global home"
+            >
+              <Image
+                src="/logo.png"
+                alt=""
+                width={44}
+                height={44}
+                className="h-11 w-11"
+              />
+              <span className="text-xl font-bold tracking-tight">
                 Nextwave <span className="text-[#c9a84c]">Global</span>
-              </h3>
+              </span>
             </Link>
-            <p className="text-[#7a7270] max-w-sm mb-6 leading-relaxed text-sm">
+            <p className="mt-5 max-w-sm text-sm leading-7 text-[#aaa39a]">
               Equipping students with the knowledge, skills, and mindset to
               thrive academically and professionally.
             </p>
-            <div className="flex flex-wrap items-center gap-3 footer-icon-row">
+            <div className="mt-6 flex items-center gap-3" aria-label="Social links">
               <SocialIcon
                 url="https://www.linkedin.com/company/nextwave-g/"
-                bgColor="#0077B5"
-                fgColor="#FFFFFF"
-                style={{ height: 44, width: 44 }}
+                bgColor="#181818"
+                fgColor="#c9a84c"
+                style={{ height: 42, width: 42 }}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="NextWave Global on LinkedIn"
               />
               <SocialIcon
                 url="https://t.me/+NdjMKKMF6rNjNjBk"
-                bgColor="#0088CC"
-                fgColor="#FFFFFF"
-                style={{ height: 44, width: 44 }}
+                bgColor="#181818"
+                fgColor="#c9a84c"
+                style={{ height: 42, width: 42 }}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="NextWave Global on Telegram"
               />
               <SocialIcon
                 url="https://www.instagram.com/next_waveglobal/"
-                bgColor="#E4405F"
-                fgColor="#FFFFFF"
-                style={{ height: 44, width: 44 }}
+                bgColor="#181818"
+                fgColor="#c9a84c"
+                style={{ height: 42, width: 42 }}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="NextWave Global on Instagram"
@@ -68,110 +73,98 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Connect */}
-          <div className="min-w-0 md:justify-self-end md:w-full md:max-w-md">
-            <h4 className="font-bold mb-4 text-xs uppercase tracking-widest text-[#c9a84c]">
-              Connect With Us
-            </h4>
-            <ul className="space-y-4 text-[#7a7270] text-sm font-medium">
-              <li className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-3">
-                <Mail size={16} className="mt-0.5 text-[#c9a84c] shrink-0" />
-                <a
-                  href="mailto:nextwaveglobalinfo@gmail.com"
-                  className="min-w-0 hover:text-[#c9a84c] transition break-words [overflow-wrap:anywhere]"
-                >
-                  nextwaveglobalinfo@gmail.com
-                </a>
-              </li>
-              <li className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-3">
-                <MapPin size={16} className="mt-0.5 text-[#c9a84c] shrink-0" />
-                <span>Virtual &amp; Physical Events</span>
-              </li>
-              <li className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-3">
-                <Sparkles
-                  size={16}
-                  className="mt-0.5 text-[#c9a84c] shrink-0"
-                />
-                <span className="text-[#c9a84c] font-bold italic">
-                  Learn. Earn. Lead.
-                </span>
-              </li>
-              <li className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-3">
-                <GraduationCap
-                  size={16}
-                  className="mt-0.5 text-[#c9a84c] shrink-0"
-                />
-                <a
-                  href={ACADEMY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#c9a84c] transition inline-flex items-center gap-1"
-                >
-                  Visit the Academy
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              </li>
-              <li className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-3">
-                <BookOpen
-                  size={16}
-                  className="mt-0.5 text-[#c9a84c] shrink-0"
-                />
-                <Link
-                  href="/library"
-                  className="hover:text-[#c9a84c] transition"
-                >
-                  Visit Our Library
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Bottom bar */}
-        <div className="border-t border-[#333333] pt-6 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <p className="text-center md:text-left text-[11px] font-medium leading-relaxed tracking-[0.08em] text-[#7a7270]">
-            © {new Date().getFullYear()} Nextwave Global. All rights reserved.
-          </p>
-
-          <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+          <div className="md:col-span-3">
+            <h3 className="text-xs font-bold uppercase tracking-[0.22em] text-[#c9a84c]">
+              Explore
+            </h3>
             <nav
               aria-label="Footer navigation"
-              className="grid w-full grid-cols-2 justify-items-center gap-x-8 gap-y-1 text-[11px] font-semibold uppercase tracking-wider text-[#7a7270] sm:w-auto sm:flex sm:items-center sm:gap-6"
+              className="mt-5 grid gap-1 text-sm font-medium text-[#aaa39a]"
             >
-              <button
-                type="button"
-                onClick={() => scrollToSection("about")}
-                className="inline-flex min-h-11 items-center hover:text-[#c9a84c] transition touch-manipulation"
+              <Link
+                href="/#about"
+                className="inline-flex min-h-11 items-center hover:text-white touch-manipulation"
               >
-                About
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("programs")}
-                className="inline-flex min-h-11 items-center hover:text-[#c9a84c] transition touch-manipulation"
+                About us
+              </Link>
+              <Link
+                href="/#programs"
+                className="inline-flex min-h-11 items-center hover:text-white touch-manipulation"
               >
                 Programs
-              </button>
+              </Link>
               <Link
                 href="/events"
-                className="inline-flex min-h-11 items-center hover:text-[#c9a84c] transition touch-manipulation"
+                className="inline-flex min-h-11 items-center hover:text-white touch-manipulation"
               >
                 Events
               </Link>
               <Link
                 href="/library"
-                className="inline-flex min-h-11 items-center hover:text-[#c9a84c] transition touch-manipulation"
+                className="inline-flex min-h-11 items-center hover:text-white touch-manipulation"
               >
-                Library
+                Resource library
               </Link>
             </nav>
+          </div>
+
+          <div className="md:col-span-4">
+            <h3 className="text-xs font-bold uppercase tracking-[0.22em] text-[#c9a84c]">
+              Connect
+            </h3>
+            <div className="mt-5 space-y-4 text-sm text-[#aaa39a]">
+              <a
+                href="mailto:nextwaveglobalinfo@gmail.com"
+                className="grid min-h-11 grid-cols-[20px_minmax(0,1fr)] items-start gap-3 break-words [overflow-wrap:anywhere] hover:text-white touch-manipulation"
+              >
+                <Mail size={17} className="mt-0.5 shrink-0 text-[#c9a84c]" />
+                <span>nextwaveglobalinfo@gmail.com</span>
+              </a>
+              <p className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-3">
+                <MapPin size={17} className="mt-0.5 shrink-0 text-[#c9a84c]" />
+                <span>Virtual &amp; physical events</span>
+              </p>
+              <a
+                href={ACADEMY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="grid min-h-11 grid-cols-[20px_minmax(0,1fr)] items-start gap-3 hover:text-white touch-manipulation"
+              >
+                <GraduationCap
+                  size={17}
+                  className="mt-0.5 shrink-0 text-[#c9a84c]"
+                />
+                <span className="inline-flex items-center gap-1.5">
+                  Visit the Academy
+                  <ExternalLink className="h-3 w-3" />
+                </span>
+              </a>
+              <Link
+                href="/library"
+                className="grid min-h-11 grid-cols-[20px_minmax(0,1fr)] items-start gap-3 hover:text-white touch-manipulation"
+              >
+                <BookOpen size={17} className="mt-0.5 shrink-0 text-[#c9a84c]" />
+                <span>Browse the library</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-5 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between md:mt-12">
+          <p className="text-xs text-[#77716a]">
+            © {new Date().getFullYear()} Nextwave Global. All rights reserved.
+          </p>
+          <div className="flex items-center justify-between gap-4 sm:justify-end">
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#77716a]">
+              Learn · Earn · Lead
+            </span>
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="inline-flex h-11 w-11 items-center justify-center bg-[#1a1a1a] hover:bg-[#c9a84c] rounded-full transition-colors touch-manipulation shrink-0"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-[#c9a84c] transition hover:border-[#c9a84c]/50 hover:bg-[#c9a84c] hover:text-[#090909] touch-manipulation"
               aria-label="Scroll to top"
             >
-              <ArrowUp className="w-4 h-4 text-[#b8b0a8]" />
+              <ArrowUp className="h-4 w-4" />
             </button>
           </div>
         </div>

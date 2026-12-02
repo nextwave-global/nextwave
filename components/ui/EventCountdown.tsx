@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useCountdown } from "@/hooks/useCountdown";
 
 interface Props {
@@ -8,8 +8,11 @@ interface Props {
 }
 
 export function EventCountdown({ target, compact = false }: Props) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   const c = useCountdown(target);
   if (!mounted || c.isPast) return null;
