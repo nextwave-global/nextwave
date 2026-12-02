@@ -64,7 +64,7 @@ export function formatEventRange(
   const s = formatEventTime(start, timezone);
   if (!end) return s;
   const e = formatEventTime(end, timezone);
-  return `${s} – ${e}`;
+  return `${s} to ${e}`;
 }
 
 export function slugify(input: string): string {

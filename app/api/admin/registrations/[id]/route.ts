@@ -19,6 +19,7 @@ export async function PATCH(
       );
     }
 
+    // Handle payment status update
     if (payment_status) {
       const validPayment = ["pending", "verified", "rejected"];
       if (!validPayment.includes(payment_status)) {
@@ -83,6 +84,7 @@ export async function PATCH(
       }
     }
 
+    // Handle registration status update
     const valid = ["confirmed", "cancelled", "waitlisted"];
     if (!valid.includes(status)) {
       return NextResponse.json({ error: "Invalid status" }, { status: 400 });
@@ -113,7 +115,7 @@ export async function PATCH(
           eventVenue: event?.venue ?? "",
         });
       } catch (err) {
-        console.error("Status email failed:", err);
+        console.error("⚠️ Status email failed:", err);
       }
     }
 

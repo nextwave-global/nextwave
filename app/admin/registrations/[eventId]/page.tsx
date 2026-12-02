@@ -169,7 +169,7 @@ export default function EventRegistrationsPage() {
                       {registration.email}
                     </td>
                     <td className="px-4 py-3 text-xs text-[#b8b0a8]">
-                      {registration.phone || "—"}
+                      {registration.phone || "Not provided"}
                     </td>
                     <td className="px-4 py-3 text-xs text-[#b8b0a8] whitespace-nowrap">
                       {new Date(registration.createdAt).toLocaleDateString()}

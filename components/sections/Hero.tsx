@@ -95,7 +95,7 @@ export default function Hero() {
             >
               <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
               <span className="text-xs font-bold uppercase tracking-widest">
-                Academy is live — Start learning
+                Academy is live. Start learning
               </span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </a>
@@ -116,8 +116,8 @@ export default function Hero() {
             variants={item}
             className="text-base sm:text-lg md:text-xl text-[#b8b0a8] mb-10 max-w-2xl mx-auto px-4"
           >
-            Empowering students worldwide to thrive beyond the classroom — and
-            our academy is now live.
+            Empowering students worldwide to thrive beyond the classroom. Our
+            academy is now live.
           </motion.p>
 
           <motion.div
@@ -149,7 +149,7 @@ export default function Hero() {
               >
                 <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 <span className="line-clamp-1">
-                  {featured.title} — {featured.date}
+                  {featured.title}: {featured.date}
                 </span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>

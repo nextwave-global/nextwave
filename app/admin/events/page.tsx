@@ -178,7 +178,7 @@ export default function AdminEventsPage() {
                               dateStyle: "medium",
                               timeStyle: "short",
                             })
-                          : "—"}
+                          : "Not scheduled"}
                       </td>
                       <td className="px-4 py-4">
                         <span

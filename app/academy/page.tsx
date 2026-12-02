@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import AcademyClient from "./AcademyClient";
 
 export const metadata: Metadata = {
-  title: "NextWave Academy — Learn. Earn. Lead.",
+  title: "NextWave Academy: Learn. Earn. Lead.",
   description:
-    "The NextWave Academy is live. Start learning tech, business, leadership, and personal growth today — no waitlist.",
+    "The NextWave Academy is live. Start learning tech, business, leadership, and personal growth today. No waitlist.",
   keywords: [
     "NextWave Academy",
     "online academy",
@@ -13,15 +13,15 @@ export const metadata: Metadata = {
     "leadership training",
   ],
   openGraph: {
-    title: "NextWave Academy — Learn. Earn. Lead.",
-    description: "The academy is live. Start learning today — no waitlist.",
+    title: "NextWave Academy: Learn. Earn. Lead.",
+    description: "The academy is live. Start learning today. No waitlist.",
     url: "/academy",
     images: [{ url: "/og-academy.jpg", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "NextWave Academy — Learn. Earn. Lead.",
-    description: "The academy is live. Start learning today — no waitlist.",
+    title: "NextWave Academy: Learn. Earn. Lead.",
+    description: "The academy is live. Start learning today. No waitlist.",
     images: ["/og-academy.jpg"],
   },
   alternates: { canonical: "/academy" },

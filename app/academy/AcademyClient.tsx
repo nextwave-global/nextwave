@@ -102,7 +102,7 @@ function Hero() {
           transition={{ delay: 0.15 }}
           className="text-base sm:text-lg md:text-xl text-[#b8b0a8] mb-8 max-w-2xl mx-auto"
         >
-          A structured path from curious to capable — Learn, Earn, and Lead.
+          A structured path from curious to capable. Learn, Earn, and Lead.
         </motion.p>
 
         <motion.div
