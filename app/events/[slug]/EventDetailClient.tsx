@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -13,6 +13,8 @@ import {
   CheckCircle,
   Radio,
   MessageCircle,
+  ExternalLink,
+  CreditCard,
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -32,6 +34,12 @@ import {
   statusLabel,
   statusColor,
 } from "@/lib/events";
+
+type Phase =
+  | "idle"
+  | "registered_free"
+  | "registered_pay_pending"
+  | "registered_paid";
 
 export default function EventDetailClient({ event }: { event: DbEvent }) {
   const status = computedStatus(event);
@@ -53,6 +61,31 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
     "idle" | "loading" | "success" | "error"
   >("idle");
   const [message, setMessage] = useState("");
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [reference, setReference] = useState<string | null>(null);
+  const [joinToken, setJoinToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!event.slug) return;
+    try {
+      const raw = localStorage.getItem(`nw_reg_${event.slug}`);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved?.payment_status === "pending" && saved?.payment_reference) {
+          setPhase("registered_pay_pending");
+          setReference(saved.payment_reference);
+        } else if (
+          saved?.payment_status === "verified" &&
+          saved?.meeting_access_token
+        ) {
+          setPhase("registered_paid");
+          setJoinToken(saved.meeting_access_token);
+        } else if (saved?.payment_status === "not_required") {
+          setPhase("registered_free");
+        }
+      }
+    } catch {}
+  }, [event.slug]);
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
@@ -69,8 +102,24 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Registration failed");
+
+      const reg = data.registration;
+      try {
+        localStorage.setItem(`nw_reg_${event.slug}`, JSON.stringify(reg));
+      } catch {}
+
+      if (reg?.payment_status === "pending") {
+        setPhase("registered_pay_pending");
+        setReference(reg.payment_reference);
+      } else if (reg?.payment_status === "verified") {
+        setPhase("registered_paid");
+        setJoinToken(reg.meeting_access_token);
+      } else {
+        setPhase("registered_free");
+      }
+
       setSubmit("success");
-      setMessage(data.message || "You're registered! Check your email.");
+      setMessage(data.message || "You're registered!");
       setForm({ fullName: "", email: "", phone: "" });
     } catch (err) {
       setSubmit("error");
@@ -227,15 +276,66 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
             className="lg:col-span-2 lg:sticky lg:top-24 self-start"
           >
             <div className="bg-[#1a1a1a] border border-[#333333] rounded-2xl p-6">
-              {submit === "success" ? (
-                <div className="text-center py-6">
-                  <div className="bg-[#c9a84c]/10 p-4 rounded-full inline-flex mb-4 border border-[#c9a84c]/20">
-                    <CheckCircle className="w-10 h-10 text-[#c9a84c]" />
+              {phase === "registered_pay_pending" && (
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <CreditCard className="w-4 h-4 text-[#c9a84c]" />
+                    <h3 className="text-lg font-bold text-white">
+                      Complete payment
+                    </h3>
                   </div>
+                  <p className="text-sm text-[#b8b0a8] mb-4">
+                    Your spot is reserved. Transfer the amount below and use
+                    your reference so we can match your payment.
+                  </p>
+
+                  <div className="bg-[#0d0d0d] border border-[#333333] rounded-lg p-3 mb-3">
+                    <p className="text-[10px] uppercase text-[#7a7270] font-semibold">
+                      Your reference
+                    </p>
+                    <p className="text-sm text-[#c9a84c] font-mono break-all">
+                      {reference}
+                    </p>
+                  </div>
+
+                  <PaymentBlock payment={payment} />
+
+                  <p className="text-xs text-[#7a7270] mt-4">
+                    Once we confirm your payment, we&apos;ll email your personal
+                    meeting link.
+                  </p>
+                </div>
+              )}
+
+              {phase === "registered_paid" && joinToken && (
+                <div className="text-center py-4">
+                  <CheckCircle className="w-10 h-10 text-green-400 mx-auto mb-3" />
+                  <h3 className="text-xl font-bold text-white mb-2">
+                    You&apos;re in!
+                  </h3>
+                  <p className="text-sm text-[#b8b0a8] mb-6">
+                    Your payment is confirmed. Use the button below to join.
+                  </p>
+                  <a
+                    href={`/api/meeting/${joinToken}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] font-bold rounded-full text-sm transition-all touch-manipulation"
+                  >
+                    <ExternalLink className="w-4 h-4" /> Join meeting
+                  </a>
+                </div>
+              )}
+
+              {phase === "registered_free" && (
+                <div className="text-center py-4">
+                  <CheckCircle className="w-10 h-10 text-[#c9a84c] mx-auto mb-3" />
                   <h3 className="text-xl font-bold text-white mb-2">
                     You&apos;re in! 🎉
                   </h3>
-                  <p className="text-sm text-[#b8b0a8] mb-6">{message}</p>
+                  <p className="text-sm text-[#b8b0a8] mb-4">
+                    {message || "You're registered! Check your email."}
+                  </p>
                   {event.whatsapp_url && (
                     <a
                       href={event.whatsapp_url}
@@ -247,106 +347,124 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
                     </a>
                   )}
                 </div>
-              ) : !regOpen ? (
-                <div className="text-center py-6">
-                  <Users className="w-10 h-10 text-[#7a7270] mx-auto mb-4" />
-                  <h3 className="text-xl font-bold text-white mb-2">
-                    {status === "past" ? "Event Ended" : "Registration Closed"}
-                  </h3>
-                  <p className="text-sm text-[#b8b0a8] mb-6">
-                    {status === "past"
-                      ? "Browse other upcoming events."
-                      : "Registration is not currently open."}
-                  </p>
-                  <Link
-                    href="/events"
-                    className="inline-flex items-center gap-2 px-5 py-3 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] font-bold rounded-full text-sm transition-all touch-manipulation"
-                  >
-                    All Events
-                  </Link>
-                </div>
-              ) : (
-                <>
-                  <div className="mb-4">
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border bg-green-500/20 text-green-400 border-green-500/30">
-                      <Sparkles className="w-2.5 h-2.5" /> Open for registration
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-bold text-white mb-2">
-                    Register Now
-                  </h3>
-                  <p className="text-sm text-[#7a7270] mb-6">
-                    Free and takes 20 seconds.
-                  </p>
-                  <form onSubmit={onSubmit} className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#b8b0a8] mb-1.5 uppercase tracking-wider">
-                        Full Name <span className="text-red-400">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        name="fullName"
-                        required
-                        value={form.fullName}
-                        onChange={onChange}
-                        placeholder="Your full name"
-                        className="w-full px-4 py-3 bg-[#0d0d0d] border border-[#333333] rounded-xl focus:border-[#c9a84c] focus:ring-2 focus:ring-[#c9a84c]/20 outline-none text-white placeholder:text-[#7a7270] text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-[#b8b0a8] mb-1.5 uppercase tracking-wider">
-                        Email <span className="text-red-400">*</span>
-                      </label>
-                      <input
-                        type="email"
-                        name="email"
-                        required
-                        value={form.email}
-                        onChange={onChange}
-                        placeholder="you@example.com"
-                        className="w-full px-4 py-3 bg-[#0d0d0d] border border-[#333333] rounded-xl focus:border-[#c9a84c] focus:ring-2 focus:ring-[#c9a84c]/20 outline-none text-white placeholder:text-[#7a7270] text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-[#b8b0a8] mb-1.5 uppercase tracking-wider">
-                        WhatsApp{" "}
-                        <span className="text-[#7a7270] text-[10px] normal-case">
-                          (optional)
-                        </span>
-                      </label>
-                      <input
-                        type="tel"
-                        name="phone"
-                        value={form.phone}
-                        onChange={onChange}
-                        placeholder="+234 800 000 0000"
-                        className="w-full px-4 py-3 bg-[#0d0d0d] border border-[#333333] rounded-xl focus:border-[#c9a84c] focus:ring-2 focus:ring-[#c9a84c]/20 outline-none text-white placeholder:text-[#7a7270] text-sm"
-                      />
-                    </div>
-                    {submit === "error" && (
-                      <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs">
-                        {message}
-                      </div>
-                    )}
-                    <button
-                      type="submit"
-                      disabled={submit === "loading"}
-                      className="w-full py-4 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] font-bold rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 touch-manipulation active:scale-95"
-                    >
-                      {submit === "loading" ? (
-                        <>
-                          <Loader2 className="w-5 h-5 animate-spin" />
-                          Registering...
-                        </>
-                      ) : (
-                        <>Complete Registration</>
-                      )}
-                    </button>
-                  </form>
-                </>
               )}
 
-              {payment.required && <PaymentBlock payment={payment} />}
+              {phase === "idle" && (
+                <>
+                  {!regOpen ? (
+                    <div className="text-center py-6">
+                      <Users className="w-10 h-10 text-[#7a7270] mx-auto mb-4" />
+                      <h3 className="text-xl font-bold text-white mb-2">
+                        {status === "past"
+                          ? "Event Ended"
+                          : "Registration Closed"}
+                      </h3>
+                      <p className="text-sm text-[#b8b0a8] mb-6">
+                        {status === "past"
+                          ? "Browse other upcoming events."
+                          : "Registration is not currently open."}
+                      </p>
+                      <Link
+                        href="/events"
+                        className="inline-flex items-center gap-2 px-5 py-3 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] font-bold rounded-full text-sm transition-all touch-manipulation"
+                      >
+                        All Events
+                      </Link>
+                    </div>
+                  ) : (
+                    <>
+                      {payment.required && (
+                        <div className="mb-4 p-3 bg-[#c9a84c]/5 border border-[#c9a84c]/20 rounded-lg flex gap-2">
+                          <CreditCard className="w-4 h-4 text-[#c9a84c] shrink-0 mt-0.5" />
+                          <p className="text-xs text-[#b8b0a8]">
+                            This event requires payment. You&apos;ll get bank
+                            details and a reference after registering.
+                          </p>
+                        </div>
+                      )}
+                      <div className="mb-4">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border bg-green-500/20 text-green-400 border-green-500/30">
+                          <Sparkles className="w-2.5 h-2.5" /> Open for
+                          registration
+                        </span>
+                      </div>
+                      <h3 className="text-xl font-bold text-white mb-2">
+                        Register Now
+                      </h3>
+                      <p className="text-sm text-[#7a7270] mb-6">
+                        {payment.required
+                          ? "Takes 20 seconds to reserve your spot."
+                          : "Free and takes 20 seconds."}
+                      </p>
+                      <form onSubmit={onSubmit} className="space-y-4">
+                        <div>
+                          <label className="block text-xs font-semibold text-[#b8b0a8] mb-1.5 uppercase tracking-wider">
+                            Full Name <span className="text-red-400">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            name="fullName"
+                            required
+                            value={form.fullName}
+                            onChange={onChange}
+                            placeholder="Your full name"
+                            className="w-full px-4 py-3 bg-[#0d0d0d] border border-[#333333] rounded-xl focus:border-[#c9a84c] focus:ring-2 focus:ring-[#c9a84c]/20 outline-none text-white placeholder:text-[#7a7270] text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-[#b8b0a8] mb-1.5 uppercase tracking-wider">
+                            Email <span className="text-red-400">*</span>
+                          </label>
+                          <input
+                            type="email"
+                            name="email"
+                            required
+                            value={form.email}
+                            onChange={onChange}
+                            placeholder="you@example.com"
+                            className="w-full px-4 py-3 bg-[#0d0d0d] border border-[#333333] rounded-xl focus:border-[#c9a84c] focus:ring-2 focus:ring-[#c9a84c]/20 outline-none text-white placeholder:text-[#7a7270] text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-[#b8b0a8] mb-1.5 uppercase tracking-wider">
+                            WhatsApp{" "}
+                            <span className="text-[#7a7270] text-[10px] normal-case">
+                              (optional)
+                            </span>
+                          </label>
+                          <input
+                            type="tel"
+                            name="phone"
+                            value={form.phone}
+                            onChange={onChange}
+                            placeholder="+234 800 000 0000"
+                            className="w-full px-4 py-3 bg-[#0d0d0d] border border-[#333333] rounded-xl focus:border-[#c9a84c] focus:ring-2 focus:ring-[#c9a84c]/20 outline-none text-white placeholder:text-[#7a7270] text-sm"
+                          />
+                        </div>
+                        {submit === "error" && (
+                          <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs">
+                            {message}
+                          </div>
+                        )}
+                        <button
+                          type="submit"
+                          disabled={submit === "loading"}
+                          className="w-full py-4 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] font-bold rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 touch-manipulation active:scale-95"
+                        >
+                          {submit === "loading" ? (
+                            <>
+                              <Loader2 className="w-5 h-5 animate-spin" />
+                              Registering...
+                            </>
+                          ) : (
+                            <>Complete Registration</>
+                          )}
+                        </button>
+                      </form>
+                    </>
+                  )}
+                </>
+              )}
             </div>
           </motion.div>
         </div>
