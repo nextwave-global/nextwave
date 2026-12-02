@@ -107,11 +107,11 @@ export default function Registration() {
           <p className="text-[#7a7270] max-w-2xl mx-auto text-sm md:text-base mb-6">
             Check back soon, or join the academy waitlist.
           </p>
-          <Link
-            href="/academy"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] font-bold rounded-full transition-all touch-manipulation"
-          >
-            Join Academy Waitlist <ArrowRight className="w-4 h-4" />
+          <p className="text-[#7a7270] max-w-2xl mx-auto text-sm md:text-base mb-6">
+            Check back soon, or explore the academy.
+          </p>
+          <Link href="/academy" className="...">
+            Visit the Academy <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </section>
