@@ -42,8 +42,8 @@ export interface DbEvent {
 
   flyer_url: string | null;
   flyers: string[];
-  speakers: string[];            // legacy: names only
-  speakers_data: Speaker[];      // new: structured
+  speakers: string[]; // legacy: names only
+  speakers_data: Speaker[]; // new: structured
 
   is_featured: boolean;
   override_status: EventStatus | null;
@@ -54,7 +54,26 @@ export interface DbEvent {
 
   // from view
   computed_status: EventStatus;
+
+  // Payment fields
+  payment_required?: boolean;
+  payment_bank_name?: string | null;
+  payment_account_name?: string | null;
+  payment_account_number?: string | null;
+  payment_amount?: number | null;
+  payment_currency?: string | null;
+  payment_instructions?: string | null;
 }
+
+export type PaymentInfo = {
+  required: boolean;
+  bankName: string | null;
+  accountName: string | null;
+  accountNumber: string | null;
+  amount: number | null;
+  currency: string;
+  instructions: string | null;
+};
 
 export interface DbRegistration {
   id: string;
@@ -75,4 +94,16 @@ export interface DbAcademyWaitlist {
   interest: string;
   created_at: string;
   updated_at: string;
+}
+
+export function getPaymentInfo(e: DbEvent): PaymentInfo {
+  return {
+    required: !!e.payment_required,
+    bankName: e.payment_bank_name ?? null,
+    accountName: e.payment_account_name ?? null,
+    accountNumber: e.payment_account_number ?? null,
+    amount: e.payment_amount ?? null,
+    currency: e.payment_currency ?? "NGN",
+    instructions: e.payment_instructions ?? null,
+  };
 }
