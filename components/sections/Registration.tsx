@@ -29,6 +29,10 @@ import { AddToCalendar } from "@/components/ui/AddToCalendar";
 import { FlyerGallery } from "@/components/ui/FlyerGallery";
 import { Speakers } from "@/components/ui/Speakers";
 
+const ACADEMY_URL =
+  process.env.NEXT_PUBLIC_ACADEMY_URL ??
+  "https://nextwaveglobalacademy.vercel.app/";
+
 export default function Registration() {
   const [event, setEvent] = useState<DbEvent | null>(null);
   const [loadingEvent, setLoadingEvent] = useState(true);
@@ -105,14 +109,17 @@ export default function Registration() {
             No Active <span className="text-[#c9a84c]">Events</span>
           </h2>
           <p className="text-[#7a7270] max-w-2xl mx-auto text-sm md:text-base mb-6">
-            Check back soon, or join the academy waitlist.
-          </p>
-          <p className="text-[#7a7270] max-w-2xl mx-auto text-sm md:text-base mb-6">
             Check back soon, or explore the academy.
           </p>
-          <Link href="/academy" className="...">
-            Visit the Academy <ArrowRight className="w-4 h-4" />
-          </Link>
+          <a
+            href={ACADEMY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-[#c9a84c] px-6 py-3 font-semibold text-[#0d0d0d] transition hover:bg-[#a8873a]"
+          >
+            Visit the Academy
+            <ArrowRight className="w-4 h-4" />
+          </a>
         </div>
       </section>
     );

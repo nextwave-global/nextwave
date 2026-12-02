@@ -23,13 +23,6 @@ export interface MeetingAccessData extends ResendEmailData {
   notes?: string;
 }
 
-export interface AcademyWaitlistEmailData {
-  email: string;
-  fullName: string;
-  phone: string;
-  interest: string;
-}
-
 export class ResendEmailService {
   private resend: Resend;
   private fromEmail: string;
@@ -109,24 +102,6 @@ export class ResendEmailService {
       console.log(`✅ Admin notifications sent to ${adminEmails.length}`);
     } catch (error) {
       console.error("❌ Failed to send admin notifications:", error);
-      throw error;
-    }
-  }
-
-  async sendAcademyWaitlistEmail(
-    data: AcademyWaitlistEmailData,
-  ): Promise<void> {
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-    try {
-      await this.resend.emails.send({
-        from: this.fromEmail,
-        to: data.email,
-        subject: "🎓 You're on the NextWave Academy waitlist!",
-        html: this.academyHTML(data, appUrl),
-      });
-      console.log(`✅ Academy waitlist email sent to ${data.email}`);
-    } catch (error) {
-      console.error("❌ Failed to send academy waitlist email:", error);
       throw error;
     }
   }
@@ -227,22 +202,6 @@ export class ResendEmailService {
         <div class="row"><span class="label">Venue</span><span class="value">${d.eventVenue}</span></div>
       </div>
       <div style="text-align:center;margin:30px 0"><a href="${appUrl}/admin" class="btn">View Dashboard →</a></div>
-    `);
-  }
-
-  private academyHTML(d: AcademyWaitlistEmailData, appUrl: string): string {
-    return this.shell(`
-      <div style="text-align:center"><span class="badge">WAITLIST CONFIRMED</span></div>
-      <h2 style="text-align:center;margin-top:20px">You're on the list! 🎓</h2>
-      <p>Hi <strong>${d.fullName}</strong>,</p>
-      <p>Thanks for your interest in <strong>NextWave Academy</strong>. You're officially on the waitlist and will be among the first to know when doors open.</p>
-      <div class="box">
-        <h3>Your Details</h3>
-        <div class="row"><span class="label">Interest</span><span class="value">${d.interest}</span></div>
-        <div class="row"><span class="label">WhatsApp</span><span class="value">${d.phone}</span></div>
-      </div>
-      <p><strong>What's next?</strong> We'll reach out via email and WhatsApp with early access details before the public launch.</p>
-      <div style="text-align:center;margin:30px 0"><a href="${appUrl}/academy" class="btn">Visit Academy Page</a></div>
     `);
   }
 }

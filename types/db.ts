@@ -94,16 +94,6 @@ export interface DbRegistration {
   meeting_access_token: string | null;
 }
 
-export interface DbAcademyWaitlist {
-  id: string;
-  full_name: string;
-  email: string;
-  phone: string;
-  interest: string;
-  created_at: string;
-  updated_at: string;
-}
-
 export function getPaymentInfo(e: DbEvent): PaymentInfo {
   return {
     required: !!e.payment_required,
@@ -114,20 +104,4 @@ export function getPaymentInfo(e: DbEvent): PaymentInfo {
     currency: e.payment_currency ?? "NGN",
     instructions: e.payment_instructions ?? null,
   };
-}
-
-export type PaymentStatus =
-  | "not_required"
-  | "pending"
-  | "verified"
-  | "rejected";
-
-export function regNeedsPayment(e: DbEvent): boolean {
-  return !!e.payment_required;
-}
-
-export function regIsPaid(
-  status: PaymentStatus | string | null | undefined,
-): boolean {
-  return status === "not_required" || status === "verified";
 }
