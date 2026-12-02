@@ -63,6 +63,10 @@ export interface DbEvent {
   payment_amount?: number | null;
   payment_currency?: string | null;
   payment_instructions?: string | null;
+
+  // Meeting fields
+  meeting_url?: string | null;
+  meeting_notes?: string | null;
 }
 
 export type PaymentInfo = {
@@ -84,6 +88,10 @@ export interface DbRegistration {
   status: "confirmed" | "cancelled" | "waitlisted";
   created_at: string;
   updated_at: string;
+  payment_status: "not_required" | "pending" | "verified" | "rejected";
+  payment_reference: string | null;
+  payment_verified_at: string | null;
+  meeting_access_token: string | null;
 }
 
 export interface DbAcademyWaitlist {
@@ -106,4 +114,20 @@ export function getPaymentInfo(e: DbEvent): PaymentInfo {
     currency: e.payment_currency ?? "NGN",
     instructions: e.payment_instructions ?? null,
   };
+}
+
+export type PaymentStatus =
+  | "not_required"
+  | "pending"
+  | "verified"
+  | "rejected";
+
+export function regNeedsPayment(e: DbEvent): boolean {
+  return !!e.payment_required;
+}
+
+export function regIsPaid(
+  status: PaymentStatus | string | null | undefined,
+): boolean {
+  return status === "not_required" || status === "verified";
 }
