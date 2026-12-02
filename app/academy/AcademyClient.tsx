@@ -40,24 +40,24 @@ const PILLARS = [
 
 const TRACKS = [
   {
-    title: "Tech & Product",
-    desc: "Web dev, product thinking, AI tools, and shipping real projects.",
-    icon: Rocket,
+    title: "Copywriting & Lead Generation",
+    desc: "Write copy that converts and build systems that bring in qualified leads.",
+    icon: PenTool,
   },
   {
-    title: "Business & Sales",
-    desc: "Negotiation, monetization, freelancing, and building offers.",
-    icon: TrendingUp,
+    title: "Mobile Video Editing",
+    desc: "Shoot, cut, and publish scroll-stopping videos entirely from your phone.",
+    icon: Video,
   },
   {
-    title: "Leadership",
-    desc: "Communication, influence, and leading teams with clarity.",
-    icon: Crown,
+    title: "Brand Designing",
+    desc: "Create logos, visuals, and brand identities that stand out.",
+    icon: Palette,
   },
   {
-    title: "Personal Growth",
-    desc: "Productivity, discipline, mindset, and financial intelligence.",
-    icon: GraduationCap,
+    title: "Social Media Management",
+    desc: "Grow, schedule, and monetize social accounts for brands and clients.",
+    icon: Share2,
   },
 ] as const;
 

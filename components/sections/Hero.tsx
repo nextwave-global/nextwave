@@ -149,7 +149,7 @@ export default function Hero() {
               >
                 <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 <span className="line-clamp-1">
-                  {featured.title} — {featured.date}
+                  {featured.title} - {featured.date}
                 </span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>

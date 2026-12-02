@@ -31,6 +31,13 @@ export default function AdminEventsPage() {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<DbEvent | null>(null);
 
+  // Sweep state
+  const [sweeping, setSweeping] = useState(false);
+  const [sweepResult, setSweepResult] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+
   const load = async () => {
     try {
       const r = await fetch("/api/events", { cache: "no-store" });
