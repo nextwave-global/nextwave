@@ -9,6 +9,20 @@ export interface ResendEmailData {
   phone?: string;
 }
 
+export interface PaymentInstructionsData extends ResendEmailData {
+  amount: string;
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
+  reference: string;
+  instructions?: string;
+}
+
+export interface MeetingAccessData extends ResendEmailData {
+  joinUrl: string;
+  notes?: string;
+}
+
 export interface AcademyWaitlistEmailData {
   email: string;
   fullName: string;
@@ -43,6 +57,36 @@ export class ResendEmailService {
     }
   }
 
+  async sendPaymentInstructions(data: PaymentInstructionsData): Promise<void> {
+    try {
+      await this.resend.emails.send({
+        from: this.fromEmail,
+        to: data.email,
+        subject: `Complete payment: ${data.eventTitle}`,
+        html: this.paymentInstructionsHTML(data),
+      });
+      console.log(`✅ Payment instructions sent to ${data.email}`);
+    } catch (error) {
+      console.error("❌ Payment instructions failed:", error);
+      throw error;
+    }
+  }
+
+  async sendMeetingAccess(data: MeetingAccessData): Promise<void> {
+    try {
+      await this.resend.emails.send({
+        from: this.fromEmail,
+        to: data.email,
+        subject: `You're in! Join ${data.eventTitle} 🎉`,
+        html: this.meetingAccessHTML(data),
+      });
+      console.log(`✅ Meeting access sent to ${data.email}`);
+    } catch (error) {
+      console.error("❌ Meeting access failed:", error);
+      throw error;
+    }
+  }
+
   async sendAdminNotification(data: ResendEmailData): Promise<void> {
     const adminEmails = (
       process.env.ADMIN_EMAILS || "nextwaveglobalinfo@gmail.com"
@@ -69,7 +113,9 @@ export class ResendEmailService {
     }
   }
 
-  async sendAcademyWaitlistEmail(data: AcademyWaitlistEmailData): Promise<void> {
+  async sendAcademyWaitlistEmail(
+    data: AcademyWaitlistEmailData,
+  ): Promise<void> {
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
     try {
       await this.resend.emails.send({
@@ -124,6 +170,45 @@ export class ResendEmailService {
       </div>
       <p><strong>What's next?</strong> We'll send reminders and access links closer to the date.</p>
       <div style="text-align:center;margin:30px 0"><a href="${appUrl}" class="btn">Visit Website</a></div>
+    `);
+  }
+
+  private paymentInstructionsHTML(d: PaymentInstructionsData): string {
+    return this.shell(`
+      <div style="text-align:center"><span class="badge">PAYMENT REQUIRED</span></div>
+      <h2 style="text-align:center;margin-top:20px">One more step 🚀</h2>
+      <p>Hi <strong>${d.fullName}</strong>,</p>
+      <p>Your spot for <strong>${d.eventTitle}</strong> is reserved. Complete payment to receive the meeting link.</p>
+      <div class="box">
+        <h3>💳 Payment details</h3>
+        <div class="row"><span class="label">Bank</span><span class="value">${d.bankName}</span></div>
+        <div class="row"><span class="label">Name</span><span class="value">${d.accountName}</span></div>
+        <div class="row"><span class="label">Account</span><span class="value"><strong>${d.accountNumber}</strong></span></div>
+        <div class="row"><span class="label">Amount</span><span class="value"><strong>${d.amount}</strong></span></div>
+        <div class="row"><span class="label">Reference</span><span class="value"><strong>${d.reference}</strong></span></div>
+      </div>
+      <p>⚠️ <strong>Use your reference</strong> (${d.reference}) as the transfer description so we can match your payment.</p>
+      ${d.instructions ? `<p>${d.instructions}</p>` : ""}
+      <p>Once we confirm your payment (usually within a few hours), we'll email you the meeting link automatically.</p>
+    `);
+  }
+
+  private meetingAccessHTML(d: MeetingAccessData): string {
+    return this.shell(`
+      <div style="text-align:center"><span class="badge">PAYMENT CONFIRMED</span></div>
+      <h2 style="text-align:center;margin-top:20px">🎉 You're in!</h2>
+      <p>Hi <strong>${d.fullName}</strong>,</p>
+      <p>We've confirmed your payment for <strong>${d.eventTitle}</strong>.</p>
+      <div class="box">
+        <h3>📅 ${d.eventTitle}</h3>
+        <div class="row"><span class="label">Date</span><span class="value">${d.eventDate}</span></div>
+        <div class="row"><span class="label">Venue</span><span class="value">${d.eventVenue}</span></div>
+      </div>
+      <div style="text-align:center;margin:30px 0">
+        <a href="${d.joinUrl}" class="btn">Join the Meeting →</a>
+      </div>
+      ${d.notes ? `<p>${d.notes}</p>` : ""}
+      <p style="font-size:12px;color:#6b7280">This link is personal to you. Please do not share it.</p>
     `);
   }
 
