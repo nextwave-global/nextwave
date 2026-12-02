@@ -21,6 +21,8 @@ import { ShareButtons } from "@/components/ui/ShareButtons";
 import { AddToCalendar } from "@/components/ui/AddToCalendar";
 import { FlyerGallery } from "@/components/ui/FlyerGallery";
 import { Speakers } from "@/components/ui/Speakers";
+import { PaymentBlock } from "@/components/ui/PaymentBlock";
+import { getPaymentInfo } from "@/types/db";
 import type { DbEvent } from "@/types/db";
 import {
   computedStatus,
@@ -35,6 +37,7 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
   const status = computedStatus(event);
   const regOpen = isRegistrationOpen(event);
   const seatsLeft = Math.max(0, event.capacity - event.registered);
+  const payment = getPaymentInfo(event);
 
   // Build flyer list: use flyers gallery, fall back to single flyer_url
   const flyers = (() => {
@@ -342,6 +345,8 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
                   </form>
                 </>
               )}
+
+              {payment.required && <PaymentBlock payment={payment} />}
             </div>
           </motion.div>
         </div>
