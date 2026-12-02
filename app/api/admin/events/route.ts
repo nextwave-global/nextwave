@@ -27,6 +27,13 @@ export async function POST(request: NextRequest) {
       override_status,
       registration_open,
       slug: bodySlug,
+      payment_required,
+      payment_bank_name,
+      payment_account_name,
+      payment_account_number,
+      payment_amount,
+      payment_currency,
+      payment_instructions,
     } = body;
 
     if (!title || !starts_at) {
@@ -109,6 +116,16 @@ export async function POST(request: NextRequest) {
           override_status: override_status || null,
           registration_open: registration_open ?? true,
           status: "Upcoming",
+          payment_required: !!payment_required,
+          payment_bank_name: payment_bank_name || null,
+          payment_account_name: payment_account_name || null,
+          payment_account_number: payment_account_number || null,
+          payment_amount:
+            payment_amount == null || payment_amount === ""
+              ? null
+              : Number(payment_amount),
+          payment_currency: payment_currency || "NGN",
+          payment_instructions: payment_instructions || null,
         },
         { onConflict: "id" },
       )
