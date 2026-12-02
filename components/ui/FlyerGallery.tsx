@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
@@ -13,6 +13,16 @@ export function FlyerGallery({ images, alt = "Event flyer" }: Props) {
   const [index, setIndex] = useState(0);
   const [lightbox, setLightbox] = useState(false);
 
+  // Lock background scroll while the lightbox is open (fixes iOS Safari tap-through)
+  useEffect(() => {
+    if (!lightbox) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [lightbox]);
+
   if (!images || images.length === 0) return null;
 
   const next = () => setIndex((i) => (i + 1) % images.length);
@@ -24,7 +34,10 @@ export function FlyerGallery({ images, alt = "Event flyer" }: Props) {
     <>
       <div className="space-y-3">
         {/* Main image */}
-        <div className="relative w-full aspect-[4/5] sm:aspect-[3/4] bg-[#0d0d0d] rounded-2xl overflow-hidden border border-[#333333] group">
+        <div
+          className="relative w-full aspect-[4/5] sm:aspect-[3/4] bg-[#0d0d0d] rounded-2xl overflow-hidden border border-[#333333] group"
+          style={{ aspectRatio: "4 / 5" }}
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={index}
@@ -128,6 +141,7 @@ export function FlyerGallery({ images, alt = "Event flyer" }: Props) {
             </button>
             <div
               className="relative max-w-4xl w-full max-h-[90vh] aspect-[4/5]"
+              style={{ aspectRatio: "4 / 5" }}
               onClick={(e) => e.stopPropagation()}
             >
               <Image
