@@ -51,7 +51,9 @@ function getServerSnapshot() {
   return null;
 }
 
-function parseStoredRegistration(raw: string | null): StoredRegistration | null {
+function parseStoredRegistration(
+  raw: string | null,
+): StoredRegistration | null {
   if (!raw) return null;
   try {
     const value: unknown = JSON.parse(raw);
@@ -90,7 +92,7 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
   const storageKey = event.slug ? `nw_reg_${event.slug}` : null;
   const subscribeToStorage = useCallback(
     (onStoreChange: () => void) => {
-      if (!storageKey) return () => {};
+      if (!storageKey || typeof window === "undefined") return () => {};
       const handleStorage = (storageEvent: StorageEvent) => {
         if (storageEvent.key === storageKey || storageEvent.key === null) {
           onStoreChange();
