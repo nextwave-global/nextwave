@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { useCountdown } from "@/hooks/useCountdown";
 
 interface Props {
@@ -7,8 +8,11 @@ interface Props {
 }
 
 export function EventCountdown({ target, compact = false }: Props) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const c = useCountdown(target);
-  if (c.isPast) return null;
+  if (!mounted || c.isPast) return null;
 
   const cells = [
     { label: "Days", value: c.days },
