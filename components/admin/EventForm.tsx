@@ -44,6 +44,9 @@ export function EventForm({
     is_featured: initial?.is_featured ?? false,
     tags: (initial?.tags ?? []).join(", "),
     override_status: initial?.override_status ?? "",
+    // meeting link
+    meeting_url: initial?.meeting_url ?? "",
+    meeting_notes: initial?.meeting_notes ?? "",
     // payment
     payment_required: initial?.payment_required ?? false,
     payment_bank_name: initial?.payment_bank_name ?? "",
@@ -280,6 +283,33 @@ export function EventForm({
             </span>
           </label>
         </div>
+      </Section>
+
+      <Section title="Meeting link">
+        <Field label="Meeting URL (only sent to paid registrants)">
+          <input
+            className={field}
+            placeholder="https://meet.google.com/..."
+            value={form.meeting_url}
+            onChange={(e) => setForm({ ...form, meeting_url: e.target.value })}
+          />
+        </Field>
+        <div className="mt-4">
+          <Field label="Notes (shown in the access email)">
+            <textarea
+              rows={2}
+              className={field}
+              value={form.meeting_notes}
+              onChange={(e) =>
+                setForm({ ...form, meeting_notes: e.target.value })
+              }
+            />
+          </Field>
+        </div>
+        <p className="text-[10px] text-[#7a7270] mt-2">
+          Never shown publicly. Sent only via a tokenized link after payment is
+          verified.
+        </p>
       </Section>
 
       <Section title="Payment">
