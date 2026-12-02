@@ -123,12 +123,16 @@ export default function Navbar() {
       </nav>
 
       <div
-        className={`md:hidden fixed inset-0 z-40 bg-[#0d0d0d]/98 backdrop-blur-xl transition-all duration-300 ${
+        className={`md:hidden fixed inset-x-0 bottom-0 z-40 bg-[#0d0d0d]/98 backdrop-blur-xl transition-all duration-300 ${
           isMobileMenuOpen
             ? "opacity-100 pointer-events-auto"
             : "opacity-0 pointer-events-none"
         }`}
-        style={{ top: "64px" }}
+        style={{
+          top: "calc(64px + env(safe-area-inset-top, 0px))",
+          height: "calc(100vh - 64px)",
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+        }}
       >
         <div className="flex flex-col gap-2 p-6">
           {NAV_ITEMS.map((item) => (
