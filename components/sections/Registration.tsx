@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import {
@@ -33,29 +33,13 @@ const ACADEMY_URL =
   process.env.NEXT_PUBLIC_ACADEMY_URL ??
   "https://nextwaveglobalacademy.vercel.app/";
 
-export default function Registration() {
-  const [event, setEvent] = useState<DbEvent | null>(null);
-  const [loadingEvent, setLoadingEvent] = useState(true);
+export default function Registration({ event }: { event: DbEvent | null }) {
   const [form, setForm] = useState({ fullName: "", email: "", phone: "" });
   const [status, setStatus] = useState<
     "idle" | "loading" | "success" | "error"
   >("idle");
   const [message, setMessage] = useState("");
   const [needsPayment, setNeedsPayment] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/events", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => {
-        const events: DbEvent[] = d.events ?? [];
-        const featured = events.find((e) => e.is_featured);
-        const live = events.find((e) => computedStatus(e) === "live");
-        const upcoming = events.find((e) => computedStatus(e) === "upcoming");
-        setEvent(featured ?? live ?? upcoming ?? null);
-      })
-      .catch(console.error)
-      .finally(() => setLoadingEvent(false));
-  }, []);
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
@@ -95,19 +79,6 @@ export default function Registration() {
       setMessage(err instanceof Error ? err.message : "Something went wrong.");
     }
   };
-
-  if (loadingEvent) {
-    return (
-      <section
-        id="register"
-        className="py-12 md:py-24 px-4 sm:px-6 bg-[#0d0d0d]"
-      >
-        <div className="max-w-6xl mx-auto flex justify-center py-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#c9a84c]" />
-        </div>
-      </section>
-    );
-  }
 
   if (!event) {
     return (
@@ -154,7 +125,7 @@ export default function Registration() {
       id="register"
       className="py-12 md:py-24 px-4 sm:px-6 bg-[#0d0d0d] relative overflow-hidden"
     >
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-[#c9a84c]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full pointer-events-none bg-[radial-gradient(closest-side,rgba(201,168,76,0.08),transparent)]" />
 
       <div className="max-w-6xl mx-auto relative z-10">
         <motion.div
