@@ -117,3 +117,32 @@ export function regIsPaid(
 ): boolean {
   return status === "not_required" || status === "verified";
 }
+
+export type TestimonialStatus = "pending" | "approved" | "rejected";
+
+export interface DbTestimonial {
+  id: string;
+  name: string;
+  role: string | null;
+  email: string;
+  quote: string;
+  rating: number;
+  event_id: string | null;
+  status: TestimonialStatus;
+  is_featured: boolean;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** What visitors see: never includes the email. */
+export interface PublicTestimonial {
+  id: string;
+  name: string;
+  role: string | null;
+  quote: string;
+  rating: number;
+  isFeatured: boolean;
+  eventTitle: string | null;
+}
