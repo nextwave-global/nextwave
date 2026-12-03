@@ -7,12 +7,14 @@ import {
   ExternalLink,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   type LucideIcon,
 } from "lucide-react";
 
 const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/admin", label: "Registrations", icon: LayoutDashboard },
   { href: "/admin/events", label: "Events", icon: CalendarDays },
+  { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquare },
 ];
 
 function isActive(pathname: string, href: string) {
