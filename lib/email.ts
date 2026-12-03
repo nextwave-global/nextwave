@@ -1,5 +1,5 @@
 import "server-only";
-import { Resend } from "resend";
+import Sequenzy from "sequenzy";
 
 export interface RegistrationEmailOptions {
   email: string;
@@ -105,57 +105,73 @@ export async function sendAdminNotification(
     .filter(Boolean);
   if (admins.length === 0) return;
 
-  await sendEmail({
-    to: admins,
-    subject: `New registration: ${o.fullName} (${o.eventTitle})`,
-    idempotencyKey: o.idempotencyKey,
-    html: shell(`
-      <h2>New registration</h2>
-      ${section("Attendee", [
-        ["Name", o.fullName],
-        ["Email", o.email],
-        ["Phone", o.phone],
-        ["Event", o.eventTitle],
-        ["Date", o.eventDate],
-        ["Payment", o.requiresPayment ? "Awaiting payment" : "Free event"],
-      ])}
-      <p><a href="${escapeHtml(appBaseUrl())}/admin" style="${BUTTON}">Open dashboard</a></p>
-    `),
-  });
+  const html = shell(`
+    <h2>New registration</h2>
+    ${section("Attendee", [
+      ["Name", o.fullName],
+      ["Email", o.email],
+      ["Phone", o.phone],
+      ["Event", o.eventTitle],
+      ["Date", o.eventDate],
+      ["Payment", o.requiresPayment ? "Awaiting payment" : "Free event"],
+    ])}
+    <p><a href="${escapeHtml(appBaseUrl())}/admin" style="${BUTTON}">Open dashboard</a></p>
+  `);
+
+  // One send per admin so each gets its own idempotency key
+  await Promise.all(
+    admins.map((admin, i) =>
+      sendEmail({
+        to: admin,
+        subject: `New registration: ${o.fullName} (${o.eventTitle})`,
+        idempotencyKey: `${o.idempotencyKey}:${i}`,
+        html,
+      }),
+    ),
+  );
 }
 
-/* ---------- transport ---------- */
+/* ---------- transport (Sequenzy) ---------- */
 
-let client: Resend | null = null;
+let client: Sequenzy | null = null;
 
-function resend(): Resend {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) throw new Error("RESEND_API_KEY is not configured");
-  client ??= new Resend(key);
+function sequenzy(): Sequenzy {
+  const apiKey = process.env.SEQUENZY_API_KEY;
+  if (!apiKey) throw new Error("SEQUENZY_API_KEY is not configured");
+  client ??= new Sequenzy({ apiKey });
   return client;
 }
 
 async function sendEmail(o: {
-  to: string | string[];
+  to: string;
   subject: string;
   html: string;
-  idempotencyKey?: string;
+  idempotencyKey: string;
 }): Promise<void> {
-  const from =
-    process.env.RESEND_FROM_EMAIL?.trim() ||
-    "NextWave Global <noreply@nextwaveglobal.com>";
+  const from = process.env.SEQUENZY_FROM_EMAIL?.trim();
 
-  const { data, error } = await resend().emails.send(
-    { from, to: o.to, subject: o.subject, html: o.html },
-    o.idempotencyKey ? { idempotencyKey: o.idempotencyKey } : undefined,
-  );
+  const result: unknown = await sequenzy().transactional.send({
+    to: o.to,
+    subject: o.subject,
+    body: o.html,
+    idempotencyKey: o.idempotencyKey,
+    ...(from ? { from } : {}),
+  });
 
-  if (error) {
-    throw new Error(
-      `Resend rejected the email (${error.name}): ${error.message}`,
-    );
+  // Some SDKs return a failure object instead of throwing
+  const failure = extractFailure(result);
+  if (failure) throw new Error(`Sequenzy rejected the email: ${failure}`);
+  console.info(`[email] sent "${o.subject}" to ${o.to}`);
+}
+
+function extractFailure(result: unknown): string | null {
+  if (typeof result !== "object" || result === null) return null;
+  const r = result as Record<string, unknown>;
+  if (r.error) {
+    return typeof r.error === "string" ? r.error : JSON.stringify(r.error);
   }
-  console.info(`[email] sent "${o.subject}" (${data?.id})`);
+  if (r.success === false) return JSON.stringify(r);
+  return null;
 }
 
 /* ---------- templates ---------- */
