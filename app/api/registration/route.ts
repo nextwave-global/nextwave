@@ -4,9 +4,10 @@ import {
   newPaymentReference,
   newMeetingToken,
   formatEventDate,
+  formatMoney,
   isRegistrationOpen,
 } from "@/lib/events";
-import { sendRegistrationEmail } from "@/lib/email";
+import { sendRegistrationEmail, sendAdminNotification } from "@/lib/email";
 import { revalidateEventPages } from "@/lib/revalidate";
 import { regIsPaid, type DbEvent } from "@/types/db";
 
@@ -156,7 +157,10 @@ export async function POST(request: NextRequest) {
         meetingToken: requiresPayment ? null : meetingToken,
         idempotencyKey: `registration-confirmation:${registration.id}`,
         requiresPayment,
-        paymentAmount: event.price,
+        paymentAmount:
+          event.payment_amount != null
+            ? formatMoney(event.payment_amount, event.payment_currency ?? "NGN")
+            : event.price,
         paymentReference: reference,
         bankName: event.payment_bank_name,
         accountName: event.payment_account_name,
@@ -169,6 +173,24 @@ export async function POST(request: NextRequest) {
         `[registration] email failed for ${email} (registration ${registration.id}):`,
         error,
       );
+    }
+
+    // Best-effort heads-up to the team; never blocks the registrant
+    try {
+      await sendAdminNotification({
+        fullName,
+        email,
+        phone,
+        eventTitle: event.title,
+        eventDate: formatEventDate(
+          event.starts_at,
+          event.timezone ?? undefined,
+        ),
+        requiresPayment,
+        idempotencyKey: `admin-notification:${registration.id}`,
+      });
+    } catch (error) {
+      console.error("[registration] admin notification failed:", error);
     }
 
     return NextResponse.json({
