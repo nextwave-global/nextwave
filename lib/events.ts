@@ -230,3 +230,13 @@ export function newMeetingToken(): string {
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
 }
+
+/** First live/upcoming event. Expects the list from getAllEvents() (already sorted). */
+export function pickFeaturedEvent(events: DbEvent[]): DbEvent | null {
+  return (
+    events.find((e) => {
+      const s = computedStatus(e);
+      return s === "live" || s === "upcoming";
+    }) ?? null
+  );
+}
