@@ -1,30 +1,24 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { ADMIN_COOKIE, verifyAdminSession } from "@/lib/admin-session";
 
-export function proxy(request: NextRequest) {
-  const path = request.nextUrl.pathname;
+export async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
 
-  if (path === "/admin/login" || path.startsWith("/api/admin/auth")) {
+  if (pathname === "/admin/login" || pathname === "/api/admin/auth") {
     return NextResponse.next();
   }
 
-  const isAdminRoute = path.startsWith("/admin");
-  const isAdminApiRoute = path.startsWith("/api/admin");
+  const token = request.cookies.get(ADMIN_COOKIE)?.value;
+  if (await verifyAdminSession(token)) return NextResponse.next();
 
-  if (isAdminRoute || isAdminApiRoute) {
-    const authCookie = request.cookies.get("admin-auth");
-    if (!authCookie || authCookie.value !== "true") {
-      if (isAdminApiRoute) {
-        return new NextResponse(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-      return NextResponse.redirect(new URL("/admin/login", request.url));
-    }
+  if (pathname.startsWith("/api/admin")) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  return NextResponse.next();
+  const login = new URL("/admin/login", request.url);
+  login.searchParams.set("next", pathname + search);
+  return NextResponse.redirect(login);
 }
 
 export const config = {
