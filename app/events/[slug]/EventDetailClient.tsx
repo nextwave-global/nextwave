@@ -169,10 +169,15 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
         setJoinToken(reg.meeting_access_token);
       } else {
         setPhase("registered_free");
+        setJoinToken(reg?.meeting_access_token ?? null);
       }
 
       setSubmit("success");
-      setMessage(data.message || "You're registered!");
+      setMessage(
+        data.emailSent === false && !data.alreadyRegistered
+          ? "You're registered, but we couldn't send your confirmation email. Contact us if you need your details."
+          : data.message || "You're registered!",
+      );
       setForm({ fullName: "", email: "", phone: "" });
     } catch (err) {
       setSubmit("error");
@@ -397,6 +402,16 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
                       className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] font-bold rounded-full text-sm transition-all touch-manipulation"
                     >
                       <MessageCircle className="w-4 h-4" /> Join WhatsApp
+                    </a>
+                  )}
+                  {displayJoinToken && (
+                    <a
+                      href={`/api/meeting/${displayJoinToken}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex items-center justify-center gap-2 px-5 py-3 border border-[#c9a84c] text-[#c9a84c] hover:bg-[#c9a84c]/10 font-bold rounded-full text-sm transition-all touch-manipulation"
+                    >
+                      <ExternalLink className="w-4 h-4" /> Join meeting
                     </a>
                   )}
                 </div>

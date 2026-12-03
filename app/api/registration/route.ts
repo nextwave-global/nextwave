@@ -1,205 +1,189 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-server";
-import { getEmailService } from "@/lib/resend";
 import {
-  formatEventDate,
   newPaymentReference,
   newMeetingToken,
-  formatMoney,
+  formatEventDate,
+  isRegistrationOpen,
 } from "@/lib/events";
+import { sendRegistrationEmail } from "@/lib/email";
+import { revalidateEventPages } from "@/lib/revalidate";
+import { regIsPaid, type DbEvent } from "@/types/db";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+type RegistrationRow = {
+  id: string;
+  status: string;
+  payment_status: string;
+  payment_reference: string | null;
+  meeting_access_token: string | null;
+};
+
+const publicRegistration = (r: RegistrationRow) => ({
+  id: r.id,
+  payment_status: r.payment_status,
+  payment_reference: r.payment_reference,
+  // The join token is only handed out once the registrant is cleared to attend
+  meeting_access_token: regIsPaid(r.payment_status)
+    ? r.meeting_access_token
+    : null,
+});
+
+const paymentDetails = (event: DbEvent) =>
+  event.payment_required
+    ? {
+        amount: event.payment_amount ?? null,
+        bankName: event.payment_bank_name ?? null,
+        accountName: event.payment_account_name ?? null,
+        accountNumber: event.payment_account_number ?? null,
+        currency: event.payment_currency ?? "NGN",
+        instructions: event.payment_instructions ?? null,
+      }
+    : null;
+
+const fail = (error: string, status: number) =>
+  NextResponse.json({ error }, { status });
 
 export async function POST(request: NextRequest) {
   try {
-    const { fullName, email, phone, eventId } = await request.json();
+    const body = await request.json().catch(() => null);
+    const fullName = String(body?.fullName ?? "").trim();
+    const email = String(body?.email ?? "")
+      .trim()
+      .toLowerCase();
+    const phone = body?.phone ? String(body.phone).trim() : null;
+    const eventId = String(body?.eventId ?? "");
 
-    if (!fullName || !email || !eventId) {
-      return NextResponse.json(
-        { error: "Full name, email, and event ID are required" },
-        { status: 400 },
-      );
-    }
+    if (!fullName || !email || !eventId) return fail("Missing fields", 400);
+    if (!EMAIL_RE.test(email)) return fail("Enter a valid email address", 400);
 
-    const cleanEmail = String(email).trim().toLowerCase();
-    const cleanName = String(fullName).trim();
-    const cleanPhone = phone ? String(phone).trim() : null;
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(cleanEmail)) {
-      return NextResponse.json({ error: "Invalid email" }, { status: 400 });
-    }
-
-    // Load event + derived status
     const { data: event, error: eventErr } = await supabaseAdmin
       .from("events_with_status")
       .select("*")
       .eq("id", eventId)
-      .single();
+      .maybeSingle<DbEvent>();
 
-    if (eventErr || !event) {
-      return NextResponse.json({ error: "Event not found" }, { status: 404 });
+    if (eventErr) {
+      console.error("[registration] event fetch failed:", eventErr);
+      return fail("Could not load the event", 500);
     }
-
-    const status = event.computed_status as string;
-    if (status === "past" || status === "cancelled" || status === "draft") {
-      return NextResponse.json(
-        { error: "Registration is not open for this event" },
-        { status: 400 },
-      );
-    }
-
-    if (event.registration_open === false) {
-      return NextResponse.json(
-        { error: "Registration is closed" },
-        { status: 400 },
-      );
-    }
-
-    if (event.registered >= event.capacity) {
-      return NextResponse.json(
-        { error: "Event is fully booked" },
-        { status: 400 },
-      );
-    }
-
-    // Duplicate check
-    const { data: existing } = await supabaseAdmin
-      .from("registrations")
-      .select("id")
-      .eq("event_id", eventId)
-      .eq("email", cleanEmail)
-      .maybeSingle();
-
-    if (existing) {
-      return NextResponse.json(
-        { error: "You are already registered for this event" },
-        { status: 400 },
-      );
-    }
+    if (!event) return fail("Event not found", 404);
 
     const requiresPayment = !!event.payment_required;
+
+    // Already registered? Make retries idempotent.
+    const { data: existing } = await supabaseAdmin
+      .from("registrations")
+      .select(
+        "id, status, payment_status, payment_reference, meeting_access_token",
+      )
+      .eq("event_id", eventId)
+      .eq("email", email)
+      .maybeSingle<RegistrationRow>();
+
+    if (existing) {
+      if (existing.status === "cancelled") {
+        return fail(
+          "Your earlier registration was cancelled. Please contact us.",
+          409,
+        );
+      }
+      return NextResponse.json({
+        success: true,
+        alreadyRegistered: true,
+        registration: publicRegistration(existing),
+        requiresPayment,
+        emailSent: false,
+        paymentDetails: paymentDetails(event),
+        message: "You're already registered for this event.",
+      });
+    }
+
+    // Capacity check against the real count, not a cached counter
+    const { count } = await supabaseAdmin
+      .from("registrations")
+      .select("id", { count: "exact", head: true })
+      .eq("event_id", eventId)
+      .eq("status", "confirmed");
+
+    if (!isRegistrationOpen({ ...event, registered: count ?? 0 })) {
+      return fail("Registration is closed for this event.", 409);
+    }
+
     const reference = requiresPayment ? newPaymentReference(event.slug) : null;
     const meetingToken = newMeetingToken();
 
-    // Insert
     const { data: registration, error: insertErr } = await supabaseAdmin
       .from("registrations")
       .insert({
-        full_name: cleanName,
-        email: cleanEmail,
-        phone: cleanPhone,
+        full_name: fullName,
+        email,
+        phone,
         event_id: eventId,
         status: "confirmed",
         payment_status: requiresPayment ? "pending" : "not_required",
         payment_reference: reference,
         meeting_access_token: meetingToken,
       })
-      .select()
-      .single();
+      .select(
+        "id, status, payment_status, payment_reference, meeting_access_token",
+      )
+      .single<RegistrationRow>();
 
-    if (insertErr) throw insertErr;
-
-    // Increment registered count
-    await supabaseAdmin
-      .from("events")
-      .update({ registered: (event.registered ?? 0) + 1 })
-      .eq("id", eventId);
-
-    // Emails (non-blocking)
-    const eventDateStr = formatEventDate(
-      event.starts_at,
-      event.timezone ?? undefined,
-    );
-
-    try {
-      const emailService = getEmailService();
-
-      if (requiresPayment) {
-        await emailService.sendPaymentInstructions({
-          email: registration.email,
-          fullName: registration.full_name,
-          eventTitle: event.title,
-          eventDate: eventDateStr,
-          eventVenue: event.venue,
-          phone: registration.phone ?? undefined,
-          amount: formatMoney(
-            event.payment_amount,
-            event.payment_currency ?? "NGN",
-          ),
-          bankName: event.payment_bank_name ?? "",
-          accountName: event.payment_account_name ?? "",
-          accountNumber: event.payment_account_number ?? "",
-          reference: reference!,
-          instructions: event.payment_instructions ?? undefined,
-        });
-      } else {
-        const baseUrl =
-          process.env.NEXT_PUBLIC_BASE_URL ||
-          process.env.NEXT_PUBLIC_APP_URL ||
-          "";
-        const joinUrl =
-          event.meeting_url && baseUrl
-            ? `${baseUrl}/api/meeting/${meetingToken}`
-            : "";
-
-        if (joinUrl) {
-          await emailService.sendMeetingAccess({
-            email: registration.email,
-            fullName: registration.full_name,
-            eventTitle: event.title,
-            eventDate: eventDateStr,
-            eventVenue: event.venue,
-            joinUrl,
-            notes: event.meeting_notes ?? undefined,
-          });
-        } else {
-          await emailService.sendConfirmationEmail({
-            email: registration.email,
-            fullName: registration.full_name,
-            eventTitle: event.title,
-            eventDate: eventDateStr,
-            eventVenue: event.venue,
-            phone: registration.phone ?? undefined,
-          });
-        }
+    if (insertErr) {
+      if (insertErr.code === "23505") {
+        return fail("You're already registered for this event.", 409);
       }
+      console.error("[registration] insert failed:", insertErr);
+      return fail("Could not save your registration. Please try again.", 500);
+    }
 
-      await emailService.sendAdminNotification({
-        email: registration.email,
-        fullName: registration.full_name,
+    revalidateEventPages(event.slug);
+
+    // The registration is saved at this point; email problems must not undo it
+    let emailSent = false;
+    try {
+      await sendRegistrationEmail({
+        email,
+        fullName,
         eventTitle: event.title,
-        eventDate: eventDateStr,
+        eventDate: formatEventDate(
+          event.starts_at,
+          event.timezone ?? undefined,
+        ),
         eventVenue: event.venue,
-        phone: registration.phone ?? undefined,
+        meetingToken: requiresPayment ? null : meetingToken,
+        idempotencyKey: `registration-confirmation:${registration.id}`,
+        requiresPayment,
+        paymentAmount: event.price,
+        paymentReference: reference,
+        bankName: event.payment_bank_name,
+        accountName: event.payment_account_name,
+        accountNumber: event.payment_account_number,
+        paymentInstructions: event.payment_instructions,
       });
-    } catch (err) {
-      console.error("⚠️ Email sending failed:", err);
+      emailSent = true;
+    } catch (error) {
+      console.error(
+        `[registration] email failed for ${email} (registration ${registration.id}):`,
+        error,
+      );
     }
 
     return NextResponse.json({
       success: true,
-      registration: {
-        id: registration.id,
-        fullName: registration.full_name,
-        email: registration.email,
-        payment_status: registration.payment_status,
-        payment_reference: registration.payment_reference,
-        meeting_access_token: registration.meeting_access_token,
-      },
+      alreadyRegistered: false,
+      registration: publicRegistration(registration),
       requiresPayment,
+      emailSent,
+      paymentDetails: paymentDetails(event),
       message: requiresPayment
-        ? "Registered! Check your email for payment details."
-        : "You're in! Check your email for the meeting link.",
+        ? "Registration received! Payment instructions have been emailed to you."
+        : "Registration confirmed! Check your email for details.",
     });
   } catch (error) {
-    console.error("❌ Registration error:", error);
-    return NextResponse.json(
-      {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Failed to process registration",
-      },
-      { status: 500 },
-    );
+    console.error("[registration] fatal:", error);
+    return fail("Something went wrong. Please try again.", 500);
   }
 }

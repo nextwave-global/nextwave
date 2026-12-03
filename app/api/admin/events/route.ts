@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-server";
-import { slugify } from "@/lib/events";
+import { slugify, sortEvents } from "@/lib/events";
 import type { Speaker } from "@/types/db";
+import { revalidateEventPages } from "@/lib/revalidate";
 
 function isSpeakerInput(
   value: unknown,
@@ -27,6 +28,21 @@ function normalizeSocials(value: unknown): Speaker["socials"] {
     if (typeof url === "string") socials[key] = url;
   }
   return socials;
+}
+
+export async function GET() {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from("events_with_status")
+      .select("*");
+    if (error) throw error;
+    return NextResponse.json({ events: sortEvents(data ?? []) });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Failed" },
+      { status: 500 },
+    );
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -60,6 +76,8 @@ export async function POST(request: NextRequest) {
       payment_amount,
       payment_currency,
       payment_instructions,
+      meeting_url,
+      meeting_notes,
     } = body;
 
     if (!title || !starts_at) {
@@ -81,17 +99,13 @@ export async function POST(request: NextRequest) {
 
     // Normalize speakers → objects
     const normalizedSpeakers: Speaker[] = Array.isArray(speakers_data)
-      ? speakers_data
-          .filter(isSpeakerInput)
-          .map((speaker) => ({
-            name: speaker.name.trim(),
-            title:
-              typeof speaker.title === "string" ? speaker.title.trim() : "",
-            bio: typeof speaker.bio === "string" ? speaker.bio.trim() : "",
-            photo:
-              typeof speaker.photo === "string" ? speaker.photo : null,
-            socials: normalizeSocials(speaker.socials),
-          }))
+      ? speakers_data.filter(isSpeakerInput).map((speaker) => ({
+          name: speaker.name.trim(),
+          title: typeof speaker.title === "string" ? speaker.title.trim() : "",
+          bio: typeof speaker.bio === "string" ? speaker.bio.trim() : "",
+          photo: typeof speaker.photo === "string" ? speaker.photo : null,
+          socials: normalizeSocials(speaker.socials),
+        }))
       : [];
 
     // Normalize flyers array: strings only, no empty
@@ -154,6 +168,8 @@ export async function POST(request: NextRequest) {
               : Number(payment_amount),
           payment_currency: payment_currency || "NGN",
           payment_instructions: payment_instructions || null,
+          meeting_url: meeting_url || null,
+          meeting_notes: meeting_notes || null,
         },
         { onConflict: "id" },
       )
@@ -161,6 +177,7 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (error) throw error;
+    revalidateEventPages(slug);
     return NextResponse.json({ success: true, event: data });
   } catch (error) {
     console.error("Admin upsert event error:", error);
@@ -181,6 +198,7 @@ export async function DELETE(request: NextRequest) {
 
     const { error } = await supabaseAdmin.from("events").delete().eq("id", id);
     if (error) throw error;
+    revalidateEventPages();
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json(
