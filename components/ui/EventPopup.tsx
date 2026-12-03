@@ -176,7 +176,8 @@ export function EventPopup({ event, onRegister }: Props) {
 
                 <div className="mt-2.5 pt-2.5 border-t border-[#333333] flex items-center justify-between">
                   <span className="flex items-center gap-0.5 text-[8px] text-green-400">
-                    <CheckCircle className="w-2.5 h-2.5" /> Free entry
+                    <CheckCircle className="w-2.5 h-2.5" />{" "}
+                    {event.payment_required ? "Paid event" : "Free entry"}
                   </span>
                   <span className="flex items-center gap-0.5 text-[8px] text-[#7a7270]">
                     <Users className="w-2.5 h-2.5" />
