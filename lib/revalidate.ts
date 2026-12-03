@@ -6,3 +6,7 @@ export function revalidateEventPages(slug?: string | null) {
   revalidatePath("/events");
   if (slug) revalidatePath(`/events/${slug}`);
 }
+
+export function revalidateTestimonials() {
+  revalidatePath("/");
+}
