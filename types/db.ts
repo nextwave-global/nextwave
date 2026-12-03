@@ -105,3 +105,15 @@ export function getPaymentInfo(e: DbEvent): PaymentInfo {
     instructions: e.payment_instructions ?? null,
   };
 }
+
+export type PaymentStatus =
+  | "not_required"
+  | "pending"
+  | "verified"
+  | "rejected";
+
+export function regIsPaid(
+  status: PaymentStatus | string | null | undefined,
+): boolean {
+  return status === "not_required" || status === "verified";
+}
