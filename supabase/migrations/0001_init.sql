@@ -102,7 +102,7 @@ values
    'Building Influence, Creating Impact & Driving Growth as a Student.',
    'Lead', 'July 18, 2026', '7:00 PM - 9:00 PM WAT', 'Virtual (Google Meet)', 'Free',
    '["Dr. Bush","Senator"]'::jsonb,
-   'Upcoming', '/events/leadership.jpg', 500, 0)
+   'Upcoming', '/events/leadership.jpg', 500, 0),
    (
   'build-with-break', 'Build With Break 1.0',
   'Exams are over - but time is your most valuable asset. Learn how to use your break to build skills, not just level up in games.',
