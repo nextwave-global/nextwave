@@ -113,7 +113,7 @@ export function icsDataUrl(event: DbEvent): string {
     "PRODID:-//NextWave Global//Events//EN",
     "BEGIN:VEVENT",
     `UID:${event.id}@nextwaveglobal`,
-    `DTSTAMP:${fmt(new Date())}`,
+    `DTSTAMP:${fmt(start)}`,
     `DTSTART:${fmt(start)}`,
     `DTEND:${fmt(end)}`,
     `SUMMARY:${event.title}`,
