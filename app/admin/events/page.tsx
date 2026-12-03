@@ -30,12 +30,22 @@ export default function AdminEventsPage() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<DbEvent | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const load = async () => {
     try {
-      const r = await fetch("/api/events", { cache: "no-store" });
+      // Admin endpoint keeps meeting_url; the public one strips it
+      const r = await fetch("/api/admin/events", { cache: "no-store" });
+      if (r.status === 401) {
+        window.location.assign("/admin/login");
+        return;
+      }
       const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Failed to load events");
       setEvents(d.events ?? []);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load events");
     } finally {
       setLoading(false);
     }
@@ -95,6 +105,7 @@ export default function AdminEventsPage() {
       {showForm && (
         <div className="mb-8">
           <EventForm
+            key={editing?.id ?? "new"}
             initial={editing}
             onSaved={() => {
               closeForm();
@@ -102,6 +113,12 @@ export default function AdminEventsPage() {
             }}
             onCancel={closeForm}
           />
+        </div>
+      )}
+
+      {error && (
+        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-xs">
+          {error}
         </div>
       )}
 
