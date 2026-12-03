@@ -41,6 +41,7 @@ export default function Registration() {
     "idle" | "loading" | "success" | "error"
   >("idle");
   const [message, setMessage] = useState("");
+  const [needsPayment, setNeedsPayment] = useState(false);
 
   useEffect(() => {
     fetch("/api/events", { cache: "no-store" })
@@ -72,8 +73,22 @@ export default function Registration() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Registration failed");
+
+      // Same key the event page reads, so payment details show up there
+      try {
+        localStorage.setItem(
+          `nw_reg_${event.slug}`,
+          JSON.stringify(data.registration),
+        );
+      } catch {}
+
+      setNeedsPayment(data.requiresPayment === true);
       setStatus("success");
-      setMessage(data.message || "You're registered! Check your email.");
+      setMessage(
+        data.emailSent === false && !data.alreadyRegistered
+          ? "You're registered, but we couldn't send your confirmation email. Contact us if you need your details."
+          : data.message || "You're registered! Check your email.",
+      );
       setForm({ fullName: "", email: "", phone: "" });
     } catch (err) {
       setStatus("error");
@@ -285,10 +300,18 @@ export default function Registration() {
                   <CheckCircle className="w-10 h-10 text-[#c9a84c]" />
                 </div>
                 <h4 className="text-xl font-bold text-white mb-2">
-                  You&apos;re registered! 🎉
+                  {needsPayment ? "One more step" : "You're registered! 🎉"}
                 </h4>
                 <p className="text-sm text-[#b8b0a8] mb-6">{message}</p>
                 <div className="flex flex-col gap-2 items-center">
+                  {needsPayment && (
+                    <Link
+                      href={`/events/${event.slug}`}
+                      className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] font-bold rounded-full text-sm transition-all touch-manipulation"
+                    >
+                      Complete payment <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  )}
                   {event.whatsapp_url && (
                     <a
                       href={event.whatsapp_url}
