@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-server";
+import { revalidateEventPages } from "@/lib/revalidate";
 
 export async function GET(request: NextRequest) {
   try {
@@ -10,10 +11,10 @@ export async function GET(request: NextRequest) {
     let query = supabaseAdmin
       .from("registrations")
       .select(
-        "id, full_name, email, phone, event_id, status, created_at, event:events(id,title,date)",
+        "id, full_name, email, phone, event_id, status, payment_status, payment_reference, created_at, event:events(id,title,date,slug)",
       )
       .order("created_at", { ascending: false });
-    if (status) query = query.eq("status", status);
+    if (status && status !== "all") query = query.eq("status", status);
     if (eventId) query = query.eq("event_id", eventId);
 
     const { data, error } = await query;
@@ -27,6 +28,8 @@ export async function GET(request: NextRequest) {
         email: r.email,
         phone: r.phone,
         status: r.status,
+        payment_status: r.payment_status,
+        payment_reference: r.payment_reference,
         createdAt: r.created_at,
         event: {
           id: event?.id ?? r.event_id,
@@ -50,35 +53,30 @@ export async function DELETE(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
-    if (!id)
+    if (!id) {
       return NextResponse.json(
         { error: "Registration ID required" },
         { status: 400 },
       );
+    }
 
-    const { data: reg, error: fetchErr } = await supabaseAdmin
+    // The DB trigger frees the slot automatically
+    const { data, error } = await supabaseAdmin
       .from("registrations")
-      .select("id, event_id")
+      .delete()
       .eq("id", id)
-      .single();
-    if (fetchErr || !reg)
+      .select("id, event:events(slug)")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) {
       return NextResponse.json(
         { error: "Registration not found" },
         { status: 404 },
       );
+    }
 
-    await supabaseAdmin.from("registrations").delete().eq("id", id);
-
-    const { data: ev } = await supabaseAdmin
-      .from("events")
-      .select("registered")
-      .eq("id", reg.event_id)
-      .single();
-    if (ev)
-      await supabaseAdmin
-        .from("events")
-        .update({ registered: Math.max(0, (ev.registered ?? 0) - 1) })
-        .eq("id", reg.event_id);
+    const event = Array.isArray(data.event) ? data.event[0] : data.event;
+    revalidateEventPages(event?.slug);
 
     return NextResponse.json({
       success: true,
