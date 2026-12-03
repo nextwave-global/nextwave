@@ -23,7 +23,7 @@ export async function generateMetadata({
   const event = await getEventBySlug(slug);
   if (!event) return { title: "Event Not Found" };
 
-  const image = event.flyer_url || event.image || "/og-image.jpg";
+  const image = event.flyer_url || event.image || "/og-image.png";
 
   return {
     title: `${event.title} | NextWave Global`,
@@ -76,8 +76,8 @@ export default async function EventDetailPage({
     },
     offers: {
       "@type": "Offer",
-      price: 0,
-      priceCurrency: "NGN",
+      price: event.payment_required ? (event.payment_amount ?? 0) : 0,
+      priceCurrency: event.payment_currency ?? "NGN",
       availability: "https://schema.org/InStock",
       url: `${process.env.NEXT_PUBLIC_BASE_URL}/events/${event.slug}`,
     },
@@ -87,7 +87,9 @@ export default async function EventDetailPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <EventDetailClient event={event} />
     </>
