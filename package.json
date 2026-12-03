@@ -16,7 +16,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-social-icons": "^6.26.0",
-    "resend": "^6.28.1"
+    "sequenzy": "^2.1.140"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
