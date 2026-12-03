@@ -1,4 +1,5 @@
-import Sequenzy from "sequenzy";
+import "server-only";
+import { Resend } from "resend";
 
 export interface RegistrationEmailOptions {
   email: string;
@@ -27,142 +28,197 @@ export interface ConfirmationEmailOptions {
   idempotencyKey: string;
 }
 
-export async function sendRegistrationEmail(
-  options: RegistrationEmailOptions,
-): Promise<void> {
-  const paymentDetails = options.requiresPayment
-    ? `
-      <h3>Payment instructions</h3>
-      ${emailRow("Amount", options.paymentAmount)}
-      ${emailRow("Bank", options.bankName)}
-      ${emailRow("Account name", options.accountName)}
-      ${emailRow("Account number", options.accountNumber)}
-      ${emailRow("Payment reference", options.paymentReference)}
-      ${options.paymentInstructions ? `<p>${escapeHtml(options.paymentInstructions)}</p>` : ""}
-      <p>Your meeting access link will be sent after your payment is verified.</p>
-    `
-    : meetingLink(options.meetingToken);
+export interface AdminNotificationOptions {
+  fullName: string;
+  email: string;
+  phone?: string | null;
+  eventTitle: string;
+  eventDate: string;
+  requiresPayment: boolean;
+  idempotencyKey: string;
+}
 
-  const heading = options.requiresPayment
+/* ---------- public API ---------- */
+
+export async function sendRegistrationEmail(
+  o: RegistrationEmailOptions,
+): Promise<void> {
+  const heading = o.requiresPayment
     ? "Registration received"
     : "Registration confirmed";
-  const statusText = options.requiresPayment
-    ? "Your registration is saved. Complete the payment details below to secure your spot."
-    : "You're registered. Use the link below to join the meeting.";
+  const intro = o.requiresPayment
+    ? "Your spot is reserved. Complete the payment below to secure it."
+    : "You're registered. We can't wait to see you there.";
+
+  const payment = o.requiresPayment
+    ? `
+      ${section("Payment details", [
+        ["Amount", o.paymentAmount],
+        ["Bank", o.bankName],
+        ["Account name", o.accountName],
+        ["Account number", o.accountNumber],
+        ["Reference", o.paymentReference],
+      ])}
+      <p>Use your reference as the transfer description so we can match your payment.</p>
+      ${o.paymentInstructions ? `<p>${escapeHtml(o.paymentInstructions)}</p>` : ""}
+      <p>Once your payment is verified, we'll email your personal meeting link.</p>`
+    : meetingButton(o.meetingToken);
 
   await sendEmail({
-    to: options.email,
-    subject: `${heading}: ${options.eventTitle}`,
-    idempotencyKey: options.idempotencyKey,
-    body: `
+    to: o.email,
+    subject: `${heading}: ${o.eventTitle}`,
+    idempotencyKey: o.idempotencyKey,
+    html: shell(`
       <h2>${heading}</h2>
-      <p>Hi ${escapeHtml(options.fullName)},</p>
-      <p>${statusText}</p>
-      ${eventDetails(options)}
-      ${paymentDetails}
-      <p>— NextWave Global</p>
-    `,
+      <p>Hi ${escapeHtml(o.fullName)},</p>
+      <p>${intro}</p>
+      ${eventBox(o)}
+      ${payment}
+    `),
   });
 }
 
 export async function sendConfirmationEmail(
-  options: ConfirmationEmailOptions,
+  o: ConfirmationEmailOptions,
 ): Promise<void> {
   await sendEmail({
-    to: options.email,
-    subject: `Payment Confirmed: ${options.eventTitle}`,
-    idempotencyKey: options.idempotencyKey,
-    body: `
-      <h2>Payment confirmed!</h2>
-      <p>Hi ${escapeHtml(options.fullName)},</p>
-      <p>Your payment for <strong>${escapeHtml(options.eventTitle)}</strong> has been verified.</p>
-      ${eventDetails(options)}
-      ${meetingLink(options.meetingToken)}
-      <p>See you there!</p>
-      <p>— NextWave Global</p>
-    `,
+    to: o.email,
+    subject: `Payment confirmed: ${o.eventTitle}`,
+    idempotencyKey: o.idempotencyKey,
+    html: shell(`
+      <h2>Payment confirmed 🎉</h2>
+      <p>Hi ${escapeHtml(o.fullName)},</p>
+      <p>Your payment for <strong>${escapeHtml(o.eventTitle)}</strong> has been verified.</p>
+      ${eventBox(o)}
+      ${meetingButton(o.meetingToken)}
+      <p style="font-size:12px;color:#6b7280">This link is personal to you. Please don't share it.</p>
+    `),
   });
 }
 
-async function sendEmail(options: {
-  to: string;
+export async function sendAdminNotification(
+  o: AdminNotificationOptions,
+): Promise<void> {
+  const admins = (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (admins.length === 0) return;
+
+  await sendEmail({
+    to: admins,
+    subject: `New registration: ${o.fullName} (${o.eventTitle})`,
+    idempotencyKey: o.idempotencyKey,
+    html: shell(`
+      <h2>New registration</h2>
+      ${section("Attendee", [
+        ["Name", o.fullName],
+        ["Email", o.email],
+        ["Phone", o.phone],
+        ["Event", o.eventTitle],
+        ["Date", o.eventDate],
+        ["Payment", o.requiresPayment ? "Awaiting payment" : "Free event"],
+      ])}
+      <p><a href="${escapeHtml(appBaseUrl())}/admin" style="${BUTTON}">Open dashboard</a></p>
+    `),
+  });
+}
+
+/* ---------- transport ---------- */
+
+let client: Resend | null = null;
+
+function resend(): Resend {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) throw new Error("RESEND_API_KEY is not configured");
+  client ??= new Resend(key);
+  return client;
+}
+
+async function sendEmail(o: {
+  to: string | string[];
   subject: string;
-  idempotencyKey: string;
-  body: string;
+  html: string;
+  idempotencyKey?: string;
 }): Promise<void> {
-  const apiKey = process.env.SEQUENZY_API_KEY;
-  if (!apiKey) throw new Error("SEQUENZY_API_KEY is not configured");
+  const from =
+    process.env.RESEND_FROM_EMAIL?.trim() ||
+    "NextWave Global <noreply@nextwaveglobal.com>";
 
-  const from = process.env.SEQUENZY_FROM_EMAIL?.trim();
-  const client = new Sequenzy({ apiKey });
+  const { data, error } = await resend().emails.send(
+    { from, to: o.to, subject: o.subject, html: o.html },
+    o.idempotencyKey ? { idempotencyKey: o.idempotencyKey } : undefined,
+  );
 
-  const result: unknown = await client.transactional.send({
-    to: options.to,
-    subject: options.subject,
-    body: emailShell(options.body),
-    idempotencyKey: options.idempotencyKey,
-    ...(from ? { from } : {}),
-  });
-
-  const failure = extractFailure(result);
-  if (failure) throw new Error(`Sequenzy rejected the email: ${failure}`);
-  console.info(`[email] sent "${options.subject}" to ${options.to}`);
-}
-
-function extractFailure(result: unknown): string | null {
-  if (typeof result !== "object" || result === null) return null;
-  const r = result as Record<string, unknown>;
-  if (r.error) {
-    return typeof r.error === "string" ? r.error : JSON.stringify(r.error);
+  if (error) {
+    throw new Error(
+      `Resend rejected the email (${error.name}): ${error.message}`,
+    );
   }
-  if (r.success === false) return JSON.stringify(r);
-  return null;
+  console.info(`[email] sent "${o.subject}" (${data?.id})`);
 }
+
+/* ---------- templates ---------- */
+
+const BUTTON =
+  "background:#b08d21;color:#ffffff;padding:12px 24px;text-decoration:none;border-radius:6px;font-weight:600;display:inline-block;";
 
 function appBaseUrl(): string {
   return (
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.NEXT_PUBLIC_BASE_URL ||
-    "https://nextwaveglobal.vercel.app"
+    "http://localhost:3000"
   ).replace(/\/$/, "");
 }
 
-function eventDetails(options: {
+function shell(content: string): string {
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:20px;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;line-height:1.6;color:#1a1a1a;">
+  <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;">
+    <div style="text-align:center;border-bottom:3px solid #b08d21;padding-bottom:16px;margin-bottom:24px;font-size:26px;font-weight:bold;">
+      NextWave <span style="color:#b08d21;">Global</span>
+    </div>
+    ${content}
+    <p style="margin-top:32px;padding-top:16px;border-top:1px solid #e5e5e5;text-align:center;color:#6b7280;font-size:12px;">
+      &copy; ${new Date().getFullYear()} NextWave Global
+    </p>
+  </div>
+</body></html>`;
+}
+
+function section(title: string, rows: [string, string | null | undefined][]) {
+  const body = rows
+    .filter(([, value]) => value)
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:6px 12px 6px 0;color:#4b5563;font-weight:600;font-size:14px;white-space:nowrap;">${escapeHtml(label)}</td><td style="padding:6px 0;font-size:14px;">${escapeHtml(String(value))}</td></tr>`,
+    )
+    .join("");
+  return `<div style="background:#f8f9fa;border-left:4px solid #b08d21;border-radius:8px;padding:16px 20px;margin:20px 0;">
+    <h3 style="margin:0 0 8px;color:#b08d21;font-size:16px;">${escapeHtml(title)}</h3>
+    <table style="border-collapse:collapse;">${body}</table>
+  </div>`;
+}
+
+function eventBox(o: {
   eventTitle: string;
   eventDate: string;
   eventVenue: string;
-}): string {
-  return `
-    <div style="background:#f4f4f4;padding:15px;border-radius:8px;margin:20px 0;">
-      <p><strong>Event:</strong> ${escapeHtml(options.eventTitle)}</p>
-      <p><strong>When:</strong> ${escapeHtml(options.eventDate)}</p>
-      <p><strong>Where:</strong> ${escapeHtml(options.eventVenue)}</p>
-    </div>
-  `;
+}) {
+  return section(o.eventTitle, [
+    ["When", o.eventDate],
+    ["Where", o.eventVenue],
+  ]);
 }
 
-function meetingLink(meetingToken?: string | null): string {
-  if (!meetingToken) return "";
-  // Points at the gated API route (the old /meeting/<token> page never existed)
-  const href = `${appBaseUrl()}/api/meeting/${encodeURIComponent(meetingToken)}`;
-  return `<p><a href="${escapeHtml(href)}" style="background:#c9a84c;color:#000;padding:10px 20px;text-decoration:none;border-radius:5px;font-weight:bold;display:inline-block;">Join Meeting</a></p>`;
-}
-
-function emailRow(label: string, value?: string | null): string {
-  if (!value) return "";
-  return `<p><strong>${label}:</strong> ${escapeHtml(value)}</p>`;
-}
-
-function emailShell(content: string): string {
-  return `
-    <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#333;">
-      ${content}
-    </div>
-  `;
+function meetingButton(token?: string | null): string {
+  if (!token) return "";
+  const href = `${appBaseUrl()}/api/meeting/${encodeURIComponent(token)}`;
+  return `<p style="text-align:center;margin:28px 0;"><a href="${escapeHtml(href)}" style="${BUTTON}">Join the meeting</a></p>`;
 }
 
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
+  return value.replace(/[&<>"']/g, (c) => {
     const entities: Record<string, string> = {
       "&": "&amp;",
       "<": "&lt;",
@@ -170,6 +226,6 @@ function escapeHtml(value: string): string {
       '"': "&quot;",
       "'": "&#39;",
     };
-    return entities[character];
+    return entities[c];
   });
 }
