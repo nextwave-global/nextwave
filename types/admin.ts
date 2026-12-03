@@ -1,4 +1,4 @@
-import type { PaymentStatus } from "@/types/db";
+import type { PaymentStatus, TestimonialStatus} from "@/types/db";
 
 export interface AdminRegistration {
   id: string;
@@ -10,4 +10,18 @@ export interface AdminRegistration {
   payment_reference: string | null;
   createdAt: string;
   event: { id?: string; title?: string; date?: string };
+}
+
+export interface AdminTestimonial {
+  id: string;
+  name: string;
+  role: string | null;
+  email: string;
+  quote: string;
+  rating: number;
+  status: TestimonialStatus;
+  isFeatured: boolean;
+  createdAt: string;
+  reviewedAt: string | null;
+  eventTitle: string | null;
 }
