@@ -23,32 +23,17 @@ import {
 import { EventCountdown } from "@/components/ui/EventCountdown";
 
 interface Props {
+  event: DbEvent | null;
   onRegister?: (eventId: string) => void;
 }
 
-export function EventPopup({ onRegister }: Props) {
+export function EventPopup({ event, onRegister }: Props) {
   const [isOpen, setIsOpen] = useState(false);
-  const [event, setEvent] = useState<DbEvent | null>(null);
 
   useEffect(() => {
-    fetch("/api/events")
-      .then((r) => r.json())
-      .then((d) => {
-        const events: DbEvent[] = d.events ?? [];
-        const f =
-          events.find((e) => e.is_featured) ??
-          events.find((e) => computedStatus(e) === "upcoming");
-        if (f) setEvent(f);
-      })
-      .catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    const seen = sessionStorage.getItem("hasSeenEventPopup");
-    if (!seen && event) {
-      const t = setTimeout(() => setIsOpen(true), 1500);
-      return () => clearTimeout(t);
-    }
+    if (!event || sessionStorage.getItem("hasSeenEventPopup")) return;
+    const t = setTimeout(() => setIsOpen(true), 1500);
+    return () => clearTimeout(t);
   }, [event]);
 
   const close = () => {
