@@ -7,37 +7,21 @@ export async function GET(
 ) {
   try {
     const { eventId } = await params;
-
-    const [{ data: event }, { data, error }] = await Promise.all([
-      supabaseAdmin
-        .from("events")
-        .select("id,title,starts_at,capacity,registered")
-        .eq("id", eventId)
-        .single(),
-      supabaseAdmin
-        .from("registrations")
-        .select("id, full_name, email, phone, status, created_at")
-        .eq("event_id", eventId)
-        .order("created_at", { ascending: false }),
-    ]);
+    const { data, error } = await supabaseAdmin
+      .from("events")
+      .select("id, title, starts_at, capacity, registered")
+      .eq("id", eventId)
+      .maybeSingle();
 
     if (error) throw error;
-
-    return NextResponse.json({
-      event,
-      registrations: (data ?? []).map((r) => ({
-        id: r.id,
-        fullName: r.full_name,
-        email: r.email,
-        phone: r.phone,
-        status: r.status,
-        createdAt: r.created_at,
-      })),
-    });
+    if (!data) {
+      return NextResponse.json({ error: "Event not found" }, { status: 404 });
+    }
+    return NextResponse.json({ event: data });
   } catch (error) {
-    console.error("by-event registrations error:", error);
+    console.error("by-event summary error:", error);
     return NextResponse.json(
-      { error: "Failed to load registrations" },
+      { error: "Failed to load event" },
       { status: 500 },
     );
   }
