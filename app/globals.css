@@ -148,3 +148,15 @@ section[id] {
 .fade-up {
   animation: nw-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+@keyframes nw-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fade-in {
+  animation: nw-fade-in 0.3s ease both;
+}

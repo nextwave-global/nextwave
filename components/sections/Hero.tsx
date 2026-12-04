@@ -27,7 +27,7 @@ export default function Hero({ event, stats }: Props) {
   ].filter((s): s is { value: string; label: string } => Boolean(s));
 
   return (
-    <section className="relative min-h-[100svh] flex items-center px-4 sm:px-6 pt-28 pb-16 overflow-hidden bg-[#0d0d0d]">
+    <section className="relative hero-min-h flex items-center px-4 sm:px-6 pt-28 pb-16 overflow-hidden bg-[#0d0d0d]">
       {/* Backdrop: soft gold glow + faint grid that fades out at the edges */}
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_25%_20%,rgba(201,168,76,0.12),transparent_55%)]" />
       <div className="absolute inset-0 pointer-events-none opacity-60 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)] [-webkit-mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
@@ -48,9 +48,7 @@ export default function Hero({ event, stats }: Props) {
             style={fade(80)}
           >
             <span className="block text-white">LEARN.</span>
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#c9a84c] to-[#f0d98c]">
-              EARN.
-            </span>
+            <span className="block text-gold-gradient">EARN.</span>
             <span className="block text-white">LEAD.</span>
           </h1>
 

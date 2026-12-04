@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   ArrowLeft,
   Calendar,
@@ -199,11 +198,7 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
 
         <div className="grid lg:grid-cols-5 gap-8">
           {/* Left: flyers + details */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="lg:col-span-3 space-y-6"
-          >
+          <div className="fade-up lg:col-span-3 space-y-6">
             {flyers.length > 0 && (
               <div className="relative">
                 <FlyerGallery images={flyers} alt={event.title} />
@@ -324,14 +319,12 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
                 <ShareButtons event={event} />
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right: registration */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="lg:col-span-2 lg:sticky lg:top-24 self-start"
+          <div
+            className="fade-up lg:col-span-2 lg:sticky lg:top-24 self-start"
+            style={{ animationDelay: "100ms" }}
           >
             <div className="bg-[#1a1a1a] border border-[#333333] rounded-2xl p-6">
               {displayPhase === "registered_pay_pending" && (
@@ -540,7 +533,7 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
                 </>
               )}
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
 

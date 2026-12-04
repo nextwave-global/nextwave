@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
 
 interface Props {
@@ -38,25 +37,16 @@ export function FlyerGallery({ images, alt = "Event flyer" }: Props) {
           className="relative w-full aspect-[4/5] sm:aspect-[3/4] bg-[#0d0d0d] rounded-2xl overflow-hidden border border-[#333333] group"
           style={{ aspectRatio: "4 / 5" }}
         >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={index}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="absolute inset-0"
-            >
-              <Image
-                src={images[index]}
-                alt={`${alt} ${index + 1}`}
-                fill
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 60vw"
-                priority={index === 0}
-              />
-            </motion.div>
-          </AnimatePresence>
+          <div key={index} className="fade-in absolute inset-0">
+            <Image
+              src={images[index]}
+              alt={`${alt} ${index + 1}`}
+              fill
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 60vw"
+              priority={index === 0}
+            />
+          </div>
 
           {/* Zoom button */}
           <button
@@ -123,62 +113,57 @@ export function FlyerGallery({ images, alt = "Event flyer" }: Props) {
       </div>
 
       {/* Lightbox */}
-      <AnimatePresence>
-        {lightbox && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4"
+      {lightbox && (
+        <div
+          className="fade-in fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4"
+          onClick={() => setLightbox(false)}
+        >
+          <button
             onClick={() => setLightbox(false)}
+            className="absolute top-4 right-4 p-3 text-white hover:text-[#c9a84c] transition-colors touch-manipulation"
+            aria-label="Close"
           >
-            <button
-              onClick={() => setLightbox(false)}
-              className="absolute top-4 right-4 p-3 text-white hover:text-[#c9a84c] transition-colors touch-manipulation"
-              aria-label="Close"
-            >
-              <X className="w-6 h-6" />
-            </button>
-            <div
-              className="relative max-w-4xl w-full max-h-[90vh] aspect-[4/5]"
-              style={{ aspectRatio: "4 / 5" }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Image
-                src={images[index]}
-                alt={`${alt} ${index + 1}`}
-                fill
-                className="object-contain"
-                sizes="90vw"
-              />
-            </div>
-            {!single && (
-              <>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    prev();
-                  }}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-white/10 backdrop-blur hover:bg-[#c9a84c] hover:text-[#0d0d0d] text-white rounded-full transition-all touch-manipulation"
-                  aria-label="Previous"
-                >
-                  <ChevronLeft className="w-6 h-6" />
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    next();
-                  }}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-white/10 backdrop-blur hover:bg-[#c9a84c] hover:text-[#0d0d0d] text-white rounded-full transition-all touch-manipulation"
-                  aria-label="Next"
-                >
-                  <ChevronRight className="w-6 h-6" />
-                </button>
-              </>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <X className="w-6 h-6" />
+          </button>
+          <div
+            className="relative max-w-4xl w-full max-h-[90vh] aspect-[4/5]"
+            style={{ aspectRatio: "4 / 5" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Image
+              src={images[index]}
+              alt={`${alt} ${index + 1}`}
+              fill
+              className="object-contain"
+              sizes="90vw"
+            />
+          </div>
+          {!single && (
+            <>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  prev();
+                }}
+                className="absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-white/10 backdrop-blur hover:bg-[#c9a84c] hover:text-[#0d0d0d] text-white rounded-full transition-all touch-manipulation"
+                aria-label="Previous"
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  next();
+                }}
+                className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-white/10 backdrop-blur hover:bg-[#c9a84c] hover:text-[#0d0d0d] text-white rounded-full transition-all touch-manipulation"
+                aria-label="Next"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       <style jsx>{`
         .scrollbar-custom::-webkit-scrollbar {
