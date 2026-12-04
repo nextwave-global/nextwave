@@ -2,35 +2,54 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect } from "react";
-import { Menu, X, BookOpen, GraduationCap, CalendarDays } from "lucide-react";
+import { useEffect, useState } from "react";
+import { GraduationCap, Menu, X } from "lucide-react";
+import { SITE } from "@/lib/site";
 
-const NAV_ITEMS = [
+const NAV_LINKS = [
   { label: "About", href: "/#about" },
-  { label: "Mission", href: "/#pillars" },
-  { label: "Programs", href: "/#programs" },
+  { label: "Events", href: "/events" },
   { label: "Stories", href: "/#testimonials" },
+  { label: "Library", href: "/library" },
 ];
 
-const ACADEMY_URL =
-  process.env.NEXT_PUBLIC_ACADEMY_URL ??
-  "https://nextwaveglobalacademy.vercel.app/";
+function LiveBadge() {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-green-500/15 border border-green-500/30 px-1.5 py-0.5 text-[9px] font-bold text-green-400 tracking-widest">
+      <span className="w-1 h-1 rounded-full bg-green-400 animate-pulse" />
+      LIVE
+    </span>
+  );
+}
 
 export default function Navbar() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // While the mobile menu is open: lock page scroll and close on Escape
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled
+        className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${
+          scrolled || open
             ? "bg-[#0d0d0d]/95 border-b border-[#333333]"
             : "bg-transparent"
         }`}
@@ -38,13 +57,14 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between">
           <Link
             href="/"
-            className="flex items-center gap-2 hover:opacity-80 transition touch-manipulation"
+            className="flex items-center gap-2 hover:opacity-80 transition"
+            onClick={() => setOpen(false)}
           >
             <Image
               src="/logo.png"
-              alt="Nextwave Global Logo"
-              width={36}
-              height={36}
+              alt=""
+              width={40}
+              height={40}
               className="w-9 h-9 md:w-10 md:h-10"
               priority
             />
@@ -55,118 +75,66 @@ export default function Navbar() {
           </Link>
 
           <div className="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-widest text-[#b8b0a8]">
-            {NAV_ITEMS.map((item) => (
+            {NAV_LINKS.map((link) => (
               <Link
-                key={item.label}
-                href={item.href}
-                className="hover:text-[#c9a84c] transition-colors duration-200 relative group"
+                key={link.label}
+                href={link.href}
+                className="hover:text-[#c9a84c] transition-colors"
               >
-                {item.label}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#c9a84c] transition-all duration-300 group-hover:w-full" />
+                {link.label}
               </Link>
             ))}
-
-            <Link
-              href="/events"
-              className="flex items-center gap-1.5 hover:text-[#c9a84c] transition-colors duration-200 relative group"
-            >
-              <CalendarDays className="w-3.5 h-3.5" />
-              Events
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#c9a84c] transition-all duration-300 group-hover:w-full" />
-            </Link>
-
             <a
-              href={ACADEMY_URL}
+              href={SITE.academyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 hover:text-[#c9a84c] transition-colors duration-200 relative group"
+              className="flex items-center gap-2 px-4 py-2 rounded-full border border-[#c9a84c]/40 text-[#c9a84c] hover:bg-[#c9a84c] hover:text-[#0d0d0d] transition-colors"
             >
-              <GraduationCap className="w-3.5 h-3.5" />
+              <GraduationCap className="w-4 h-4" />
               Academy
-              <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-green-500/15 border border-green-500/30 px-1.5 py-0.5 text-[9px] font-bold text-green-400 tracking-widest">
-                <span className="w-1 h-1 rounded-full bg-green-400 animate-pulse" />
-                LIVE
-              </span>
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#c9a84c] transition-all duration-300 group-hover:w-full" />
+              <LiveBadge />
             </a>
-            <Link
-              href="/library"
-              className="flex items-center gap-1.5 hover:text-[#c9a84c] transition-colors duration-200 relative group"
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              Library
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#c9a84c] transition-all duration-300 group-hover:w-full" />
-            </Link>
           </div>
 
           <button
-            className="md:hidden text-[#b8b0a8] hover:text-[#c9a84c] transition p-2 touch-manipulation"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+            className="md:hidden text-[#b8b0a8] hover:text-[#c9a84c] transition p-2"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
           >
-            {isMobileMenuOpen ? (
-              <X className="w-6 h-6" />
-            ) : (
-              <Menu className="w-6 h-6" />
-            )}
+            {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
       </nav>
 
-      <div
-        className={`md:hidden fixed inset-x-0 bottom-0 z-40 bg-[#0d0d0d] transition-all duration-300 ${
-          isMobileMenuOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
-        }`}
-        style={{
-          top: "calc(64px + env(safe-area-inset-top, 0px))",
-          height: "calc(100dvh - 64px)",
-          paddingBottom: "env(safe-area-inset-bottom, 0px)",
-        }}
-      >
-        <div className="flex flex-col gap-2 p-6">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="w-full py-4 px-4 text-sm font-semibold uppercase tracking-widest text-[#b8b0a8] hover:text-[#c9a84c] hover:bg-[#1a1a1a] rounded-xl transition-all touch-manipulation"
+      {open && (
+        <div className="md:hidden fixed inset-x-0 top-16 bottom-0 z-40 bg-[#0d0d0d] overflow-y-auto">
+          <div className="flex flex-col gap-1 p-6">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.label}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="py-4 px-4 text-sm font-semibold uppercase tracking-widest text-[#b8b0a8] hover:text-[#c9a84c] hover:bg-[#1a1a1a] rounded-xl transition"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <a
+              href={SITE.academyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+              className="mt-2 py-4 px-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-[#c9a84c] border border-[#c9a84c]/40 rounded-xl"
             >
-              {item.label}
-            </Link>
-          ))}
-
-          <Link
-            href="/events"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="w-full py-4 px-4 text-sm font-semibold uppercase tracking-widest text-[#b8b0a8] hover:text-[#c9a84c] hover:bg-[#1a1a1a] rounded-xl transition-all touch-manipulation flex items-center gap-2"
-          >
-            <CalendarDays className="w-4 h-4" /> Events
-          </Link>
-
-          <a
-            href={ACADEMY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="w-full py-4 px-4 text-sm font-semibold uppercase tracking-widest text-[#b8b0a8] hover:text-[#c9a84c] hover:bg-[#1a1a1a] rounded-xl transition-all touch-manipulation flex items-center gap-2"
-          >
-            <GraduationCap className="w-4 h-4" /> Academy
-            <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-green-500/15 border border-green-500/30 px-2 py-0.5 text-[9px] font-bold text-green-400 tracking-widest">
-              <span className="w-1 h-1 rounded-full bg-green-400 animate-pulse" />
-              LIVE
-            </span>
-          </a>
-          <Link
-            href="/library"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="w-full py-4 px-4 text-sm font-semibold uppercase tracking-widest text-[#b8b0a8] hover:text-[#c9a84c] hover:bg-[#1a1a1a] rounded-xl transition-all touch-manipulation flex items-center gap-2"
-          >
-            <BookOpen className="w-4 h-4" /> Library
-          </Link>
+              <GraduationCap className="w-4 h-4" /> Academy
+              <span className="ml-auto">
+                <LiveBadge />
+              </span>
+            </a>
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 }

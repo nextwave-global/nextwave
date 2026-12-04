@@ -1,15 +1,19 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarDays,
   ExternalLink,
+  HelpCircle,
   LayoutDashboard,
   LogOut,
   MessageSquare,
   type LucideIcon,
 } from "lucide-react";
+import { GuidedTour } from "@/components/tour/GuidedTour";
+import { hasSeenTour, markTourSeen, tourForPath } from "@/lib/tours";
 
 const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/admin", label: "Registrations", icon: LayoutDashboard },
@@ -35,6 +39,21 @@ export function AdminShell({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const tour = tourForPath(pathname);
+  const tourId = tour?.id;
+  const [tourOpen, setTourOpen] = useState(false);
+
+  // First visit to each admin page: start its tour automatically
+  useEffect(() => {
+    if (!tourId || hasSeenTour(tourId)) return;
+    const timer = setTimeout(() => setTourOpen(true), 700);
+    return () => clearTimeout(timer);
+  }, [tourId]);
+
+  const closeTour = () => {
+    if (tourId) markTourSeen(tourId);
+    setTourOpen(false);
+  };
 
   const logout = async () => {
     await fetch("/api/admin/auth", { method: "DELETE" });
@@ -52,22 +71,37 @@ export function AdminShell({
           >
             NextWave <span className="text-[#c9a84c]">Admin</span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            {tour && (
+              <button
+                onClick={() => setTourOpen(true)}
+                className="flex items-center gap-1.5 px-3 py-2 text-xs text-[#b8b0a8] hover:text-[#c9a84c] hover:bg-[#c9a84c]/10 rounded-lg transition"
+              >
+                <HelpCircle size={14} />
+                <span className="hidden sm:inline">Guide</span>
+              </button>
+            )}
             <Link
               href="/"
+              data-tour="admin-site"
               className="flex items-center gap-1.5 px-3 py-2 text-xs text-[#b8b0a8] hover:text-[#c9a84c] hover:bg-[#c9a84c]/10 rounded-lg transition"
             >
-              <ExternalLink size={14} /> View site
+              <ExternalLink size={14} />
+              <span className="hidden sm:inline">View site</span>
             </Link>
             <button
               onClick={logout}
               className="flex items-center gap-1.5 px-3 py-2 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition"
             >
-              <LogOut size={14} /> Logout
+              <LogOut size={14} />
+              <span className="hidden sm:inline">Logout</span>
             </button>
           </div>
         </div>
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 pb-2 flex gap-1 overflow-x-auto">
+        <nav
+          data-tour="admin-nav"
+          className="max-w-7xl mx-auto px-4 sm:px-6 pb-2 flex gap-1 overflow-x-auto"
+        >
           {NAV.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
@@ -93,6 +127,10 @@ export function AdminShell({
         </div>
         {children}
       </main>
+
+      {tourOpen && tour && (
+        <GuidedTour key={tour.id} steps={tour.steps} onClose={closeTour} />
+      )}
     </div>
   );
 }

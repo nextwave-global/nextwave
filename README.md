@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NextWave Global
 
-## Getting Started
+Events, registration and community site for NextWave Global: public site, admin dashboard, Sequenzy emails.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router) · React 19 · Tailwind 4 · Supabase (Postgres + Storage) · Sequenzy · Vercel
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local   # then fill in every value
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The admin is at `/admin`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run the files in `supabase/migrations/` in order in the Supabase SQL editor
+(`0001` to `0005`, then `0007` onwards; there is no `0006`).
 
-## Learn More
+| Migration | Adds                                                    |
+| --------- | ------------------------------------------------------- |
+| 0001-0003 | events, registrations, status view, speakers and flyers |
+| 0004-0005 | payments and tokenized meeting links                    |
+| 0007      | `events.registered` kept in sync automatically          |
+| 0008      | testimonials                                            |
+| 0009      | `event-images` storage bucket                           |
+| 0010      | reminder tracking                                       |
 
-To learn more about Next.js, take a look at the following resources:
+## Environment variables
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+See `.env.example`. Missing Supabase variables will fail the build; add them in Vercel → Settings → Environment Variables, then redeploy.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How it works
 
-## Deploy on Vercel
+- **Public:** homepage (`/`), events (`/events`, `/events/[slug]`), library, help.
+- **Registration:** `POST /api/registration`. Free events email the meeting link immediately; paid events show bank details and a reference, and the link is emailed after an admin verifies payment.
+- **Meeting links** are never public. `/api/meeting/[token]` redirects only for verified (or free) registrants.
+- **Admin** (`/admin`): signed-cookie session, with a guided tour on each page (Guide button). Manage registrations, events, flyers and testimonials.
+- **Reminders:** `vercel.json` runs `/api/cron/reminders` daily at 07:00 UTC. Each registrant gets one reminder within 24 hours of the event.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Scripts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`pnpm dev` · `pnpm build` · `pnpm lint` · `pnpm exec tsc --noEmit`
+
+## Deploying
+
+Push to the connected Git branch. Vercel builds automatically. Set all environment variables first, including `CRON_SECRET`.

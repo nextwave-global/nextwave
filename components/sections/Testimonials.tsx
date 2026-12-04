@@ -1,4 +1,4 @@
-import { MessageSquareQuote } from "lucide-react";
+import { ChevronDown, MessageSquareQuote } from "lucide-react";
 import { StarRating } from "@/components/ui/StarRating";
 import {
   TestimonialForm,
@@ -72,15 +72,22 @@ export default function Testimonials({
           </p>
         )}
 
-        <div className="max-w-2xl mx-auto bg-[#1a1a1a] border border-[#333333] rounded-2xl p-6 md:p-8">
-          <h3 className="text-xl md:text-2xl font-bold text-white mb-1">
-            Share your experience
-          </h3>
-          <p className="text-sm text-[#7a7270] mb-6">
-            Been to one of our events? Tell us what it meant to you.
-          </p>
-          <TestimonialForm events={events} />
-        </div>
+        <details className="group max-w-2xl mx-auto bg-[#1a1a1a] border border-[#333333] rounded-2xl open:border-[#c9a84c]/40">
+          <summary className="flex items-center justify-between gap-3 cursor-pointer list-none p-5 md:p-6 [&::-webkit-details-marker]:hidden">
+            <span>
+              <span className="block text-lg md:text-xl font-bold text-white">
+                Share your experience
+              </span>
+              <span className="block text-sm text-[#7a7270] mt-0.5">
+                Been to one of our events? Tell us what it meant to you.
+              </span>
+            </span>
+            <ChevronDown className="w-5 h-5 text-[#c9a84c] shrink-0 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="px-5 pb-6 md:px-8 md:pb-8">
+            <TestimonialForm events={events} />
+          </div>
+        </details>
       </div>
     </section>
   );
