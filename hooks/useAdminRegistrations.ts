@@ -1,8 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { AdminRegistration } from "@/types/admin";
 
 export function useAdminRegistrations(eventId?: string) {
+  const router = useRouter();
   const [rows, setRows] = useState<AdminRegistration[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -13,13 +15,13 @@ export function useAdminRegistrations(eventId?: string) {
       cache: "no-store",
     });
     if (res.status === 401) {
-      window.location.assign("/admin/login");
+      router.replace("/admin/login");
       return [];
     }
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Failed to load registrations");
     return data.registrations as AdminRegistration[];
-  }, [eventId]);
+  }, [eventId, router]);
 
   useEffect(() => {
     let active = true;
