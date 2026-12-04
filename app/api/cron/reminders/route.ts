@@ -29,7 +29,14 @@ type RegRow = {
 export async function GET(request: NextRequest) {
   // Vercel sends "Authorization: Bearer <CRON_SECRET>" on scheduled runs
   const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!secret) {
+    console.error("[reminders] CRON_SECRET is not set");
+    return NextResponse.json(
+      { error: "CRON_SECRET is not configured on the server" },
+      { status: 500 },
+    );
+  }
+  if (request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
