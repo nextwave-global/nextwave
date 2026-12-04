@@ -1,97 +1,76 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
-  Plus,
-  Trash2,
-  Star,
+  CreditCard,
   ExternalLink,
+  Image as ImageIcon,
   Loader2,
   Pencil,
-  X,
+  Plus,
+  Star,
+  Trash2,
   User,
-  Image as ImageIcon,
   Users,
-  CreditCard,
+  X,
 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { EventForm } from "@/components/admin/EventForm";
+import { useAdminEvents } from "@/hooks/useAdminEvents";
 import type { DbEvent } from "@/types/db";
 import {
   computedStatus,
-  statusLabel,
-  statusColor,
   formatMoney,
+  statusColor,
+  statusLabel,
 } from "@/lib/events";
 
-export default function AdminEventsPage() {
-  const [events, setEvents] = useState<DbEvent[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
-  const [editing, setEditing] = useState<DbEvent | null>(null);
-  const [error, setError] = useState<string | null>(null);
+const COLUMNS = [
+  "Event",
+  "Starts",
+  "Status",
+  "Payment",
+  "Registered",
+  "Links",
+  "Actions",
+];
 
-  const load = async () => {
-    try {
-      // Admin endpoint keeps meeting_url; the public one strips it
-      const r = await fetch("/api/admin/events", { cache: "no-store" });
-      if (r.status === 401) {
-        window.location.assign("/admin/login");
-        return;
-      }
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Failed to load events");
-      setEvents(d.events ?? []);
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load events");
-    } finally {
-      setLoading(false);
+export default function AdminEventsPage() {
+  const { events, loading, error, refresh } = useAdminEvents();
+  const [editing, setEditing] = useState<DbEvent | "new" | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const remove = async (event: DbEvent) => {
+    if (!confirm(`Delete "${event.title}" and all its registrations?`)) return;
+    setActionError(null);
+    const res = await fetch(
+      `/api/admin/events?id=${encodeURIComponent(event.id)}`,
+      { method: "DELETE" },
+    );
+    if (res.ok) {
+      await refresh();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      setActionError(data.error || "Failed to delete the event");
     }
   };
 
-  useEffect(() => {
-    void load();
-  }, []);
-
-  const reload = async () => {
-    setLoading(true);
-    await load();
-  };
-
-  const del = async (id: string) => {
-    if (!confirm("Delete this event and all its registrations?")) return;
-    const r = await fetch(`/api/admin/events?id=${id}`, { method: "DELETE" });
-    if (r.ok) void reload();
-    else alert("Failed to delete");
-  };
-
-  const openNew = () => {
-    setEditing(null);
-    setShowForm(true);
-  };
-  const openEdit = (e: DbEvent) => {
-    setEditing(e);
-    setShowForm(true);
-  };
-  const closeForm = () => {
-    setShowForm(false);
-    setEditing(null);
-  };
+  const formOpen = editing !== null;
+  const shownError = actionError ?? error;
 
   return (
     <AdminShell
       title="Events"
-      subtitle="Create, edit, and manage all events. Status auto-updates from dates."
+      subtitle="Create, edit, and manage all events. Status updates itself from the dates."
     >
       <div className="flex justify-end mb-6">
         <button
           data-tour="events-add"
-          onClick={showForm ? closeForm : openNew}
+          onClick={() => setEditing(formOpen ? null : "new")}
           className="flex items-center gap-2 px-4 py-2.5 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] rounded-lg font-semibold"
         >
-          {showForm ? (
+          {formOpen ? (
             <>
               <X size={18} /> Close form
             </>
@@ -103,23 +82,23 @@ export default function AdminEventsPage() {
         </button>
       </div>
 
-      {showForm && (
+      {formOpen && (
         <div className="mb-8">
           <EventForm
-            key={editing?.id ?? "new"}
-            initial={editing}
-            onSaved={() => {
-              closeForm();
-              void reload();
+            key={editing === "new" ? "new" : editing.id}
+            initial={editing === "new" ? null : editing}
+            onSaved={async () => {
+              setEditing(null);
+              await refresh();
             }}
-            onCancel={closeForm}
+            onCancel={() => setEditing(null)}
           />
         </div>
       )}
 
-      {error && (
+      {shownError && (
         <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-xs">
-          {error}
+          {shownError}
         </div>
       )}
 
@@ -131,15 +110,7 @@ export default function AdminEventsPage() {
           <table className="w-full">
             <thead className="bg-[#0d0d0d] border-b border-[#333333]">
               <tr>
-                {[
-                  "Event",
-                  "Starts",
-                  "Status",
-                  "Payment",
-                  "Registered",
-                  "Links",
-                  "Actions",
-                ].map((h) => (
+                {COLUMNS.map((h) => (
                   <th
                     key={h}
                     className="px-4 py-3 text-left text-[10px] font-semibold text-[#7a7270] uppercase tracking-wider"
@@ -152,14 +123,17 @@ export default function AdminEventsPage() {
             <tbody className="divide-y divide-[#333333]">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-8 text-center">
+                  <td
+                    colSpan={COLUMNS.length}
+                    className="px-6 py-8 text-center"
+                  >
                     <Loader2 className="w-5 h-5 animate-spin mx-auto text-[#7a7270]" />
                   </td>
                 </tr>
               ) : events.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={COLUMNS.length}
                     className="px-6 py-8 text-center text-[#7a7270] text-sm"
                   >
                     No events yet. Click &quot;Add event&quot; to create one.
@@ -248,14 +222,14 @@ export default function AdminEventsPage() {
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-1">
                           <button
-                            onClick={() => openEdit(e)}
+                            onClick={() => setEditing(e)}
                             className="p-1.5 text-[#7a7270] hover:text-[#c9a84c] hover:bg-[#c9a84c]/20 rounded transition"
                             title="Edit"
                           >
                             <Pencil size={15} />
                           </button>
                           <button
-                            onClick={() => del(e.id)}
+                            onClick={() => remove(e)}
                             className="p-1.5 text-[#7a7270] hover:text-red-400 hover:bg-red-500/20 rounded transition"
                             title="Delete"
                           >
