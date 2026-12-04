@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import EventsClient from "./EventsClient";
 import { getAllEvents } from "@/lib/events-server";
+import type { DbEvent } from "@/types/db";
 
 export const metadata: Metadata = {
   title: "Events | NextWave Global",
@@ -17,6 +18,11 @@ export const metadata: Metadata = {
 export const revalidate = 60; // ISR
 
 export default async function EventsPage() {
-  const events = await getAllEvents();
+  let events: DbEvent[] = [];
+  try {
+    events = await getAllEvents();
+  } catch (error) {
+    console.error("Events page: failed to load events", error);
+  }
   return <EventsClient initialEvents={events} />;
 }

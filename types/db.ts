@@ -79,21 +79,6 @@ export type PaymentInfo = {
   instructions: string | null;
 };
 
-export interface DbRegistration {
-  id: string;
-  full_name: string;
-  email: string;
-  phone: string | null;
-  event_id: string;
-  status: "confirmed" | "cancelled" | "waitlisted";
-  created_at: string;
-  updated_at: string;
-  payment_status: "not_required" | "pending" | "verified" | "rejected";
-  payment_reference: string | null;
-  payment_verified_at: string | null;
-  meeting_access_token: string | null;
-}
-
 export function getPaymentInfo(e: DbEvent): PaymentInfo {
   return {
     required: !!e.payment_required,
@@ -119,22 +104,6 @@ export function regIsPaid(
 }
 
 export type TestimonialStatus = "pending" | "approved" | "rejected";
-
-export interface DbTestimonial {
-  id: string;
-  name: string;
-  role: string | null;
-  email: string;
-  quote: string;
-  rating: number;
-  event_id: string | null;
-  status: TestimonialStatus;
-  is_featured: boolean;
-  reviewed_at: string | null;
-  reviewed_by: string | null;
-  created_at: string;
-  updated_at: string;
-}
 
 /** What visitors see: never includes the email. */
 export interface PublicTestimonial {

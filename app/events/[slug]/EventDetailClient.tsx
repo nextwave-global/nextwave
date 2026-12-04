@@ -462,7 +462,13 @@ export default function EventDetailClient({ event }: { event: DbEvent }) {
                       <p className="text-sm text-[#7a7270] mb-6">
                         {payment.required
                           ? "Takes 20 seconds to reserve your spot."
-                          : "Free and takes 20 seconds."}
+                          : "Free and takes 20 seconds."}{" "}
+                        <Link
+                          href="/help#register"
+                          className="text-[#c9a84c] hover:underline"
+                        >
+                          How it works
+                        </Link>
                       </p>
                       <form onSubmit={onSubmit} className="space-y-4">
                         <div>

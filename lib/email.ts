@@ -96,6 +96,24 @@ export async function sendConfirmationEmail(
   });
 }
 
+export async function sendReminderEmail(
+  o: ConfirmationEmailOptions,
+): Promise<void> {
+  await sendEmail({
+    to: o.email,
+    subject: `Reminder: ${o.eventTitle} starts soon`,
+    idempotencyKey: o.idempotencyKey,
+    html: shell(`
+      <h2>See you soon ⏰</h2>
+      <p>Hi ${escapeHtml(o.fullName)},</p>
+      <p><strong>${escapeHtml(o.eventTitle)}</strong> starts within the next 24 hours.</p>
+      ${eventBox(o)}
+      ${meetingButton(o.meetingToken)}
+      <p style="font-size:12px;color:#6b7280">This link is personal to you. Please don't share it.</p>
+    `),
+  });
+}
+
 export async function sendAdminNotification(
   o: AdminNotificationOptions,
 ): Promise<void> {
