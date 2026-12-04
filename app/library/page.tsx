@@ -1,14 +1,14 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { SITE } from "@/lib/site";
 import { LIBRARY_ITEMS } from "@/data/library";
 import {
   Search,
   BookOpen,
   Download,
   Eye,
-  ArrowLeft,
   Sparkles,
   FileText,
   ChevronRight,
@@ -50,23 +50,9 @@ export default function LibraryPage() {
 
   return (
     <div className="min-h-screen bg-[#0d0d0d]">
-      <div className="bg-[#1a1a1a] border-b border-[#333333] sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-[#b8b0a8] hover:text-[#c9a84c] transition-colors touch-manipulation"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="text-sm font-medium">Back to Home</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-[#c9a84c]" />
-            <span className="text-white font-bold">Library</span>
-          </div>
-        </div>
-      </div>
+      <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-28 pb-12 md:pt-32 md:pb-16">
         <div className="text-center mb-8 md:mb-12">
           <div className="inline-flex items-center gap-2 text-[#c9a84c] text-xs font-bold uppercase tracking-widest bg-[#c9a84c]/10 px-4 py-2 rounded-full mb-4 border border-[#c9a84c]/20">
             <Sparkles className="w-4 h-4" />
@@ -189,7 +175,7 @@ export default function LibraryPage() {
               Reach out and we&apos;ll help you find the resources you need.
             </p>
             <a
-              href="mailto:nextwaveglobalinfo@gmail.com"
+              href={`mailto:${SITE.email}`}
               className="inline-flex items-center gap-2 px-6 py-3 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] font-bold rounded-full transition-all touch-manipulation active:scale-95"
             >
               Contact Us
