@@ -9,9 +9,12 @@ import {
 } from "@/lib/events";
 import { sendRegistrationEmail, sendAdminNotification } from "@/lib/email";
 import { revalidateEventPages } from "@/lib/revalidate";
+import { whatsappReceiptUrl } from "@/lib/whatsapp";
 import { regIsPaid, type DbEvent } from "@/types/db";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const REG_COLUMNS =
+  "id, status, payment_status, payment_reference, meeting_access_token";
 
 type RegistrationRow = {
   id: string;
@@ -21,14 +24,17 @@ type RegistrationRow = {
   meeting_access_token: string | null;
 };
 
-const publicRegistration = (r: RegistrationRow) => ({
+/**
+ * The meeting token is only returned to the person who has just registered.
+ * Anyone re-submitting an existing email gets it withheld: it must only
+ * travel by email.
+ */
+const publicRegistration = (r: RegistrationRow, includeToken: boolean) => ({
   id: r.id,
   payment_status: r.payment_status,
   payment_reference: r.payment_reference,
-  // The join token is only handed out once the registrant is cleared to attend
-  meeting_access_token: regIsPaid(r.payment_status)
-    ? r.meeting_access_token
-    : null,
+  meeting_access_token:
+    includeToken && regIsPaid(r.payment_status) ? r.meeting_access_token : null,
 });
 
 const paymentDetails = (event: DbEvent) =>
@@ -45,6 +51,35 @@ const paymentDetails = (event: DbEvent) =>
 
 const fail = (error: string, status: number) =>
   NextResponse.json({ error }, { status });
+
+function alreadyRegistered(existing: RegistrationRow, event: DbEvent) {
+  const message =
+    existing.payment_status === "pending"
+      ? "You're already registered. Complete your payment below to get your meeting link."
+      : existing.payment_status === "rejected"
+        ? "We couldn't verify your payment. Please message us on WhatsApp with your receipt."
+        : "You're already registered. Check your email (and spam folder) for your meeting link.";
+
+  return NextResponse.json({
+    success: true,
+    alreadyRegistered: true,
+    registration: publicRegistration(existing, false),
+    requiresPayment: !!event.payment_required,
+    emailSent: false,
+    paymentDetails: paymentDetails(event),
+    message,
+  });
+}
+
+async function findExisting(eventId: string, email: string) {
+  const { data } = await supabaseAdmin
+    .from("registrations")
+    .select(REG_COLUMNS)
+    .eq("event_id", eventId)
+    .eq("email", email)
+    .maybeSingle<RegistrationRow>();
+  return data;
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -73,16 +108,8 @@ export async function POST(request: NextRequest) {
 
     const requiresPayment = !!event.payment_required;
 
-    // Already registered? Make retries idempotent.
-    const { data: existing } = await supabaseAdmin
-      .from("registrations")
-      .select(
-        "id, status, payment_status, payment_reference, meeting_access_token",
-      )
-      .eq("event_id", eventId)
-      .eq("email", email)
-      .maybeSingle<RegistrationRow>();
-
+    // Already in the database? Show their state instead of registering again.
+    const existing = await findExisting(eventId, email);
     if (existing) {
       if (existing.status === "cancelled") {
         return fail(
@@ -90,15 +117,7 @@ export async function POST(request: NextRequest) {
           409,
         );
       }
-      return NextResponse.json({
-        success: true,
-        alreadyRegistered: true,
-        registration: publicRegistration(existing),
-        requiresPayment,
-        emailSent: false,
-        paymentDetails: paymentDetails(event),
-        message: "You're already registered for this event.",
-      });
+      return alreadyRegistered(existing, event);
     }
 
     // Capacity check against the real count, not a cached counter
@@ -127,13 +146,14 @@ export async function POST(request: NextRequest) {
         payment_reference: reference,
         meeting_access_token: meetingToken,
       })
-      .select(
-        "id, status, payment_status, payment_reference, meeting_access_token",
-      )
+      .select(REG_COLUMNS)
       .single<RegistrationRow>();
 
     if (insertErr) {
+      // Two submissions at the same moment: the second one lands here
       if (insertErr.code === "23505") {
+        const duplicate = await findExisting(eventId, email);
+        if (duplicate) return alreadyRegistered(duplicate, event);
         return fail("You're already registered for this event.", 409);
       }
       console.error("[registration] insert failed:", insertErr);
@@ -142,30 +162,41 @@ export async function POST(request: NextRequest) {
 
     revalidateEventPages(event.slug);
 
-    // The registration is saved at this point; email problems must not undo it
+    const eventDate = formatEventDate(
+      event.starts_at,
+      event.timezone ?? undefined,
+    );
+    const amountLabel =
+      event.payment_amount != null
+        ? formatMoney(event.payment_amount, event.payment_currency ?? "NGN")
+        : event.price;
+
+    // The registration is saved; email problems must not undo it
     let emailSent = false;
     try {
       await sendRegistrationEmail({
         email,
         fullName,
         eventTitle: event.title,
-        eventDate: formatEventDate(
-          event.starts_at,
-          event.timezone ?? undefined,
-        ),
+        eventDate,
         eventVenue: event.venue,
         meetingToken: requiresPayment ? null : meetingToken,
         idempotencyKey: `registration-confirmation:${registration.id}`,
         requiresPayment,
-        paymentAmount:
-          event.payment_amount != null
-            ? formatMoney(event.payment_amount, event.payment_currency ?? "NGN")
-            : event.price,
+        paymentAmount: amountLabel,
         paymentReference: reference,
         bankName: event.payment_bank_name,
         accountName: event.payment_account_name,
         accountNumber: event.payment_account_number,
         paymentInstructions: event.payment_instructions,
+        receiptUrl: requiresPayment
+          ? whatsappReceiptUrl({
+              fullName,
+              eventTitle: event.title,
+              reference,
+              amount: amountLabel,
+            })
+          : null,
       });
       emailSent = true;
     } catch (error) {
@@ -182,10 +213,7 @@ export async function POST(request: NextRequest) {
         email,
         phone,
         eventTitle: event.title,
-        eventDate: formatEventDate(
-          event.starts_at,
-          event.timezone ?? undefined,
-        ),
+        eventDate,
         requiresPayment,
         idempotencyKey: `admin-notification:${registration.id}`,
       });
@@ -196,7 +224,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       alreadyRegistered: false,
-      registration: publicRegistration(registration),
+      registration: publicRegistration(registration, true),
       requiresPayment,
       emailSent,
       paymentDetails: paymentDetails(event),
