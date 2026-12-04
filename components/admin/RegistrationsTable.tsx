@@ -182,7 +182,7 @@ export function RegistrationsTable({ eventId }: { eventId?: string }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-3 gap-3">
+      <div data-tour="reg-stats" className="grid grid-cols-3 gap-3">
         {[
           { label: "Confirmed", value: stats.confirmed },
           { label: "Awaiting payment", value: stats.pending },
@@ -200,7 +200,10 @@ export function RegistrationsTable({ eventId }: { eventId?: string }) {
         ))}
       </div>
 
-      <div className="bg-[#1a1a1a] border border-[#333333] rounded-xl p-4 flex flex-wrap gap-3 items-center">
+      <div
+        data-tour="reg-filters"
+        className="bg-[#1a1a1a] border border-[#333333] rounded-xl p-4 flex flex-wrap gap-3 items-center"
+      >
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7a7270]" />
           <input
@@ -271,7 +274,10 @@ export function RegistrationsTable({ eventId }: { eventId?: string }) {
         </div>
       )}
 
-      <div className="bg-[#1a1a1a] border border-[#333333] rounded-xl overflow-x-auto">
+      <div
+        data-tour="reg-table"
+        className="bg-[#1a1a1a] border border-[#333333] rounded-xl overflow-x-auto"
+      >
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-[10px] uppercase tracking-wider text-[#7a7270] border-b border-[#333333]">
