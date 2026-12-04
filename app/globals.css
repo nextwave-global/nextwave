@@ -1,33 +1,71 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:root {
-  --nw-gold: #b08d21;
-  --nw-charcoal: #1a1a1a;
-  --nw-cream: #fdfbf7;
+@layer base {
+  :root {
+    --nw-gold: #b08d21;
+    --nw-charcoal: #1a1a1a;
+    --nw-cream: #fdfbf7;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #0d0d0d;
+    color: #ffffff;
+  }
+
+  /* Focus ring. Browsers without :focus-visible (Safari < 15.4) simply
+     keep the ring on mouse focus too. */
+  *:focus {
+    outline: 2px solid var(--nw-gold);
+    outline-offset: 2px;
+  }
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
+  *:focus-visible {
+    outline: 2px solid var(--nw-gold);
+    outline-offset: 2px;
+  }
+
+  /* Touch targets: buttons and form controls only. 16px inputs stop iOS
+     zooming on focus. */
+  @media (max-width: 640px) {
+    button,
+    [role="button"],
+    input,
+    select,
+    textarea {
+      min-height: 44px;
+    }
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Anchor links land below the fixed navbar */
+  section[id] {
+    scroll-margin-top: 80px;
+  }
 }
 
-body {
-  background-color: #0d0d0d;
-  color: #ffffff;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-/* Focus ring (with fallback for Safari < 15.4, which ignores :focus-visible) */
-*:focus {
-  outline: 2px solid var(--nw-gold);
-  outline-offset: 2px;
-}
-*:focus:not(:focus-visible) {
-  outline: none;
-}
-*:focus-visible {
-  outline: 2px solid var(--nw-gold);
-  outline-offset: 2px;
-}
-
+/* ---------- Scrollbars ---------- */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -44,97 +82,15 @@ html {
   background: #9a7a1d;
 }
 
-/* Touch targets: buttons and form controls only. Links are left alone so
-   inline text links don't stretch. 16px inputs stop iOS zooming on focus. */
-@media (max-width: 640px) {
-  button,
-  [role="button"],
-  input,
-  select,
-  textarea {
-    min-height: 44px;
-  }
-  input,
-  select,
-  textarea {
-    font-size: 16px !important;
-  }
-  * {
-    -webkit-tap-highlight-color: transparent;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* ============================================
-   Legacy browser fallbacks
-   ============================================ */
-
-/* backdrop-filter prefix: Safari < 18 requires -webkit- */
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .backdrop-blur-sm {
-    -webkit-backdrop-filter: blur(4px);
-  }
-  .backdrop-blur {
-    -webkit-backdrop-filter: blur(8px);
-  }
-  .backdrop-blur-xl {
-    -webkit-backdrop-filter: blur(24px);
-  }
-}
-@supports not (
-  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
-) {
-  .backdrop-blur-sm,
-  .backdrop-blur,
-  .backdrop-blur-xl {
-    background-color: rgba(13, 13, 13, 0.95);
-  }
-}
-
-/* Flex gap fallback for Safari < 14.1 (aspect-ratio shipped in the same
-   version, so it serves as the version check) */
-@supports not (aspect-ratio: 1 / 1) {
-  .footer-icon-row > * {
-    margin-right: 12px;
-  }
-  .footer-icon-row > *:last-child {
-    margin-right: 0;
-  }
-}
-
-/* Momentum scrolling on iOS < 13 for horizontal galleries */
 .scrollbar-custom {
   -webkit-overflow-scrolling: touch;
-}
-
-/* Anchor links land below the fixed navbar */
-section[id] {
-  scroll-margin-top: 80px;
-}
-
-/* Horizontal carousel scrollbar (event cards, flyer thumbnails) */
-.scrollbar-custom {
   scroll-behavior: smooth;
 }
 .scrollbar-custom::-webkit-scrollbar {
   height: 4px;
 }
-.scrollbar-custom::-webkit-scrollbar-track {
-  background: #1a1a1a;
-  border-radius: 10px;
-}
-.scrollbar-custom::-webkit-scrollbar-thumb {
-  background: #c9a84c;
-  border-radius: 10px;
-}
 
-/* Entrance animation (no JS needed). Stagger with style={{ animationDelay }} */
+/* ---------- Animations (CSS only, so content never depends on JS) ---------- */
 @keyframes nw-fade-up {
   from {
     opacity: 0;
@@ -145,10 +101,6 @@ section[id] {
     transform: none;
   }
 }
-.fade-up {
-  animation: nw-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 @keyframes nw-fade-in {
   from {
     opacity: 0;
@@ -157,6 +109,68 @@ section[id] {
     opacity: 1;
   }
 }
+.fade-up {
+  animation: nw-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 .fade-in {
   animation: nw-fade-in 0.3s ease both;
+}
+
+/* ---------- Helpers with fallbacks for older browsers ---------- */
+
+/* Full-height hero: svh where supported (Safari 15.4+), vh otherwise */
+.hero-min-h {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Gradient text: solid gold where background-clip:text is unsupported,
+   so the text can never become invisible */
+.text-gold-gradient {
+  color: #c9a84c;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .text-gold-gradient {
+    color: transparent;
+    background-image: linear-gradient(90deg, #c9a84c, #f0d98c);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+/* ---------- Legacy browser fallbacks ---------- */
+
+/* `inset` shorthand: Safari < 14.1 */
+.inset-0 {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+/* aspect-ratio: Safari < 15 (padding-top technique) */
+@supports not (aspect-ratio: 1 / 1) {
+  .aspect-\[4\/3\] {
+    height: 0;
+    padding-bottom: 75%;
+  }
+  .aspect-\[16\/10\] {
+    height: 0;
+    padding-bottom: 62.5%;
+  }
+  .aspect-\[4\/5\] {
+    height: 0;
+    padding-bottom: 125%;
+  }
+}
+
+/* No backdrop-filter at all: use a near-opaque background instead */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .backdrop-blur-sm,
+  .backdrop-blur,
+  .backdrop-blur-xl {
+    background-color: rgba(13, 13, 13, 0.95);
+  }
 }

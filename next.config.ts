@@ -6,6 +6,8 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Compile these down for older browsers (Next only transpiles your own code)
+  transpilePackages: ["lucide-react", "react-social-icons"],
   images: {
     remotePatterns: [
       ...(supabaseHost
