@@ -37,10 +37,20 @@ export default async function Home() {
   return (
     <main className="min-h-screen bg-[#0d0d0d] overflow-x-hidden">
       <Navbar />
-      <Hero />
+      <Hero
+        featured={
+          featured
+            ? {
+                title: featured.title,
+                date: featured.date,
+                slug: featured.slug,
+              }
+            : null
+        }
+      />
       <Story />
       <Pillars />
-      <Programs />
+      <Programs events={events} />
       <Registration event={featured} />
       <Testimonials testimonials={testimonials} events={attendedEvents} />
       <Footer />
