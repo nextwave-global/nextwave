@@ -87,6 +87,7 @@ export default function AdminEventsPage() {
     >
       <div className="flex justify-end mb-6">
         <button
+          data-tour="events-add"
           onClick={showForm ? closeForm : openNew}
           className="flex items-center gap-2 px-4 py-2.5 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] rounded-lg font-semibold"
         >
@@ -122,7 +123,10 @@ export default function AdminEventsPage() {
         </div>
       )}
 
-      <div className="bg-[#1a1a1a] rounded-xl border border-[#333333] overflow-hidden">
+      <div
+        data-tour="events-table"
+        className="bg-[#1a1a1a] rounded-xl border border-[#333333] overflow-hidden"
+      >
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-[#0d0d0d] border-b border-[#333333]">
