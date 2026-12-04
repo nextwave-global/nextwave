@@ -139,7 +139,7 @@ export function TestimonialsManager() {
 
   return (
     <div className="space-y-5">
-      <div className="flex gap-2 flex-wrap">
+      <div data-tour="tm-tabs" className="flex gap-2 flex-wrap">
         {TABS.map(({ id, label }) => (
           <button
             key={id}
@@ -166,7 +166,7 @@ export function TestimonialsManager() {
           Nothing here.
         </div>
       ) : (
-        <div className="space-y-3">
+        <div data-tour="tm-list" className="space-y-3">
           {visible.map((t) => {
             const busy = busyId === t.id;
             return (
