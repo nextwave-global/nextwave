@@ -62,6 +62,10 @@ const FAQ = [
     q: "Is my email shown publicly?",
     a: "No. Only our team can see it. If you share a testimonial, only your name and role are shown.",
   },
+  {
+    q: "Will I get a reminder?",
+    a: "Yes. If you're registered (and your payment is verified, for paid events), we email you a reminder with your meeting link within 24 hours of the event starting.",
+  },
 ];
 
 export default function HelpPage() {
