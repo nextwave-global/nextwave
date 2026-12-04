@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus, Trash2, Copy, Check } from "lucide-react";
 import type { DbEvent, Speaker } from "@/types/db";
 import { slugify, formatMoney } from "@/lib/events";
+import { ImageUpload } from "@/components/admin/ImageUpload";
 
 function toLocalInput(iso: string | null): string {
   if (!iso) return "";
@@ -75,6 +76,8 @@ export function EventForm({
     setFlyers((f) => f.filter((_, idx) => idx !== i));
   const updateFlyer = (i: number, v: string) =>
     setFlyers((f) => f.map((x, idx) => (idx === i ? v : x)));
+  const addUploadedFlyers = (urls: string[]) =>
+    setFlyers((f) => [...f.filter((x) => x.trim()), ...urls]);
 
   const addSpeaker = () => setSpeakers((s) => [...s, emptySpeaker()]);
   const removeSpeaker = (i: number) =>
@@ -416,27 +419,50 @@ export function EventForm({
       </Section>
 
       <Section title="Media">
-        <Field label="Primary flyer URL">
-          <input
-            className={field}
-            placeholder="/events/flyer.jpg"
-            value={form.flyer_url}
-            onChange={(e) => setForm({ ...form, flyer_url: e.target.value })}
-          />
+        <Field label="Primary flyer">
+          <div className="flex gap-2 items-start">
+            <input
+              className={field}
+              placeholder="Upload an image, or paste a URL"
+              value={form.flyer_url}
+              onChange={(e) => setForm({ ...form, flyer_url: e.target.value })}
+            />
+            <ImageUpload
+              label="Upload"
+              onUploaded={(urls) =>
+                setForm((prev) => ({ ...prev, flyer_url: urls[0] }))
+              }
+            />
+          </div>
+          {form.flyer_url && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={form.flyer_url}
+              alt="Primary flyer preview"
+              className="mt-3 h-40 w-32 object-cover rounded-lg border border-[#333333]"
+            />
+          )}
         </Field>
 
         <div className="mt-4">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between gap-3 mb-2 flex-wrap">
             <span className={label} style={{ marginBottom: 0 }}>
-              Flyer gallery ({flyers.length})
+              Flyer gallery ({flyers.filter((f) => f.trim()).length})
             </span>
-            <button
-              type="button"
-              onClick={addFlyer}
-              className="text-xs text-[#c9a84c] hover:text-[#a8873a] font-semibold flex items-center gap-1"
-            >
-              <Plus size={14} /> Add flyer
-            </button>
+            <div className="flex items-start gap-3">
+              <ImageUpload
+                multiple
+                label="Upload images"
+                onUploaded={addUploadedFlyers}
+              />
+              <button
+                type="button"
+                onClick={addFlyer}
+                className="px-1 py-2.5 text-xs text-[#c9a84c] hover:text-[#a8873a] font-semibold flex items-center gap-1"
+              >
+                <Plus size={14} /> Add URL
+              </button>
+            </div>
           </div>
           <div className="space-y-2">
             {flyers.map((f, i) => (
@@ -444,9 +470,17 @@ export function EventForm({
                 <span className="text-[10px] text-[#7a7270] w-6 shrink-0">
                   #{i + 1}
                 </span>
+                {f.trim() && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={f}
+                    alt=""
+                    className="h-10 w-8 object-cover rounded border border-[#333333] shrink-0"
+                  />
+                )}
                 <input
                   className={field}
-                  placeholder="/events/speaker-1.jpg"
+                  placeholder="/events/speaker-1.jpg or a URL"
                   value={f}
                   onChange={(e) => updateFlyer(i, e.target.value)}
                 />
@@ -530,14 +564,23 @@ export function EventForm({
                       }
                     />
                   </Field>
-                  <Field className="md:col-span-2" label="Photo URL">
-                    <input
-                      className={field}
-                      value={sp.photo ?? ""}
-                      onChange={(e) =>
-                        updateSpeaker(i, { photo: e.target.value })
-                      }
-                    />
+                  <Field className="md:col-span-2" label="Photo">
+                    <div className="flex gap-2 items-start">
+                      <input
+                        className={field}
+                        placeholder="Upload an image, or paste a URL"
+                        value={sp.photo ?? ""}
+                        onChange={(e) =>
+                          updateSpeaker(i, { photo: e.target.value })
+                        }
+                      />
+                      <ImageUpload
+                        label="Upload"
+                        onUploaded={(urls) =>
+                          updateSpeaker(i, { photo: urls[0] })
+                        }
+                      />
+                    </div>
                   </Field>
                   <Field label="LinkedIn">
                     <input

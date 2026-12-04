@@ -6,9 +6,16 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: supabaseHost
-      ? [{ protocol: "https", hostname: supabaseHost }]
-      : [],
+    remotePatterns: [
+      ...(supabaseHost
+        ? [{ protocol: "https" as const, hostname: supabaseHost }]
+        : []),
+      {
+        protocol: "https",
+        hostname: "user66456.na.imgto.link",
+        pathname: "/public/**",
+      },
+    ],
   },
 };
 

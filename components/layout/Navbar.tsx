@@ -6,9 +6,10 @@ import { useState, useEffect } from "react";
 import { Menu, X, BookOpen, GraduationCap, CalendarDays } from "lucide-react";
 
 const NAV_ITEMS = [
-  { label: "About", id: "about" },
-  { label: "Mission", id: "pillars" },
-  { label: "Programs", id: "programs" },
+  { label: "About", href: "/#about" },
+  { label: "Mission", href: "/#pillars" },
+  { label: "Programs", href: "/#programs" },
+  { label: "Stories", href: "/#testimonials" },
 ];
 
 const ACADEMY_URL =
@@ -25,22 +26,12 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const offset = 80;
-      const pos = el.getBoundingClientRect().top + window.pageYOffset - offset;
-      window.scrollTo({ top: pos, behavior: "smooth" });
-    }
-    setIsMobileMenuOpen(false);
-  };
-
   return (
     <>
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? "bg-[#0d0d0d]/95 backdrop-blur-xl border-b border-[#333333]"
+            ? "bg-[#0d0d0d]/95 border-b border-[#333333]"
             : "bg-transparent"
         }`}
       >
@@ -65,14 +56,14 @@ export default function Navbar() {
 
           <div className="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-widest text-[#b8b0a8]">
             {NAV_ITEMS.map((item) => (
-              <button
+              <Link
                 key={item.label}
-                onClick={() => scrollTo(item.id)}
+                href={item.href}
                 className="hover:text-[#c9a84c] transition-colors duration-200 relative group"
               >
                 {item.label}
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#c9a84c] transition-all duration-300 group-hover:w-full" />
-              </button>
+              </Link>
             ))}
 
             <Link
@@ -123,26 +114,27 @@ export default function Navbar() {
       </nav>
 
       <div
-        className={`md:hidden fixed inset-x-0 bottom-0 z-40 bg-[#0d0d0d]/98 backdrop-blur-xl transition-all duration-300 ${
+        className={`md:hidden fixed inset-x-0 bottom-0 z-40 bg-[#0d0d0d] transition-all duration-300 ${
           isMobileMenuOpen
             ? "opacity-100 pointer-events-auto"
             : "opacity-0 pointer-events-none"
         }`}
         style={{
           top: "calc(64px + env(safe-area-inset-top, 0px))",
-          height: "calc(100vh - 64px)",
+          height: "calc(100dvh - 64px)",
           paddingBottom: "env(safe-area-inset-bottom, 0px)",
         }}
       >
         <div className="flex flex-col gap-2 p-6">
           {NAV_ITEMS.map((item) => (
-            <button
+            <Link
               key={item.label}
-              onClick={() => scrollTo(item.id)}
-              className="w-full text-left py-4 px-4 text-sm font-semibold uppercase tracking-widest text-[#b8b0a8] hover:text-[#c9a84c] hover:bg-[#1a1a1a] rounded-xl transition-all touch-manipulation"
+              href={item.href}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="w-full py-4 px-4 text-sm font-semibold uppercase tracking-widest text-[#b8b0a8] hover:text-[#c9a84c] hover:bg-[#1a1a1a] rounded-xl transition-all touch-manipulation"
             >
               {item.label}
-            </button>
+            </Link>
           ))}
 
           <Link

@@ -1,5 +1,4 @@
 "use client";
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, BookOpen, GraduationCap } from "lucide-react";
@@ -8,44 +7,22 @@ const container = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: { staggerChildren: 0.15, delayChildren: 0.1 },
+    transition: { staggerChildren: 0.08, delayChildren: 0 },
   },
 };
-const item = { hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0 } };
+const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
 
 const ACADEMY_URL =
   process.env.NEXT_PUBLIC_ACADEMY_URL ??
   "https://nextwaveglobalacademy.vercel.app/";
 
-export default function Hero() {
-  const [featured, setFeatured] = useState<{
-    title: string;
-    date: string;
-    slug: string;
-  } | null>(null);
+interface FeaturedEvent {
+  title: string;
+  date: string;
+  slug: string;
+}
 
-  useEffect(() => {
-    fetch("/api/events")
-      .then((r) => r.json())
-      .then((d) => {
-        const events = d.events ?? [];
-        type ApiEvent = {
-          title: string;
-          date: string;
-          slug: string;
-          is_featured?: boolean;
-          computed_status?: string;
-        };
-        const f =
-          (events as ApiEvent[]).find((e) => e.is_featured) ??
-          (events as ApiEvent[]).find((e) =>
-            ["upcoming", "live"].includes(e.computed_status ?? ""),
-          );
-        if (f) setFeatured({ title: f.title, date: f.date, slug: f.slug });
-      })
-      .catch(() => {});
-  }, []);
-
+export default function Hero({ featured }: { featured: FeaturedEvent | null }) {
   return (
     <>
       <script
@@ -56,7 +33,7 @@ export default function Hero() {
             "@type": "Organization",
             name: "NextWave Global",
             url: process.env.NEXT_PUBLIC_BASE_URL,
-            logo: "/logo.png",
+            logo: `${process.env.NEXT_PUBLIC_BASE_URL ?? ""}/logo.png`,
             sameAs: [
               "https://www.linkedin.com/company/nextwave-g/",
               "https://www.instagram.com/next_waveglobal/",
@@ -80,10 +57,7 @@ export default function Hero() {
             "radial-gradient(ellipse at center, #1a1a1a 0%, #0d0d0d 100%)",
         }}
       >
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#c9a84c]/5 rounded-full blur-3xl" />
-          <div className="absolute bottom-1/3 right-1/4 w-80 h-80 bg-[#c9a84c]/[0.03] rounded-full blur-3xl" />
-        </div>
+        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_30%_25%,rgba(201,168,76,0.07),transparent_55%)]" />
 
         <div className="max-w-5xl mx-auto text-center relative z-10 py-12">
           <motion.div variants={item} className="mb-6">

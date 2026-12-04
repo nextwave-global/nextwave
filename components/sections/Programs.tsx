@@ -9,12 +9,11 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { EventCard } from "@/components/EventCard";
-import { useEvents } from "@/hooks/useEvents";
+import type { DbEvent } from "@/types/db";
 import { computedStatus } from "@/lib/events";
 
-export default function Programs() {
+export default function Programs({ events }: { events: DbEvent[] }) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { events, loading } = useEvents();
   const [showLeft, setShowLeft] = useState(false);
   const [showRight, setShowRight] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
@@ -27,21 +26,28 @@ export default function Programs() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  const onScroll = () => {
-    const c = scrollRef.current;
-    if (!c) return;
-    setShowLeft(c.scrollLeft > 20);
-    setShowRight(c.scrollLeft < c.scrollWidth - c.clientWidth - 20);
-    const cw = (c.children[0] as HTMLElement)?.clientWidth || 0;
-    setActiveIndex(Math.round(c.scrollLeft / (cw + 24)));
-  };
-
   useEffect(() => {
     const c = scrollRef.current;
     if (!c) return;
-    c.addEventListener("scroll", onScroll);
-    onScroll();
-    return () => c.removeEventListener("scroll", onScroll);
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setShowLeft(c.scrollLeft > 20);
+      setShowRight(c.scrollLeft < c.scrollWidth - c.clientWidth - 20);
+      const cw = (c.children[0] as HTMLElement)?.clientWidth || 0;
+      setActiveIndex(Math.round(c.scrollLeft / (cw + 24)));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    c.addEventListener("scroll", onScroll, { passive: true });
+    update();
+    return () => {
+      c.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, [events]);
 
   const scroll = (dir: "left" | "right") => {
@@ -78,7 +84,7 @@ export default function Programs() {
       id="programs"
       className="py-12 md:py-24 px-4 sm:px-6 relative overflow-hidden bg-[#0d0d0d]"
     >
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-[#c9a84c]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] pointer-events-none bg-[radial-gradient(closest-side,rgba(201,168,76,0.07),transparent)]" />
 
       <div className="max-w-6xl mx-auto relative z-10">
         <div className="text-center mb-8 md:mb-12">
@@ -106,16 +112,7 @@ export default function Programs() {
           </div>
         </div>
 
-        {loading ? (
-          <div className="flex gap-6 overflow-hidden">
-            {[0, 1, 2].map((i) => (
-              <div
-                key={i}
-                className="w-[300px] h-80 bg-[#1a1a1a] rounded-2xl animate-pulse flex-shrink-0"
-              />
-            ))}
-          </div>
-        ) : display.length === 0 ? (
+        {display.length === 0 ? (
           <div className="text-center py-16">
             <div className="bg-[#1a1a1a] rounded-2xl p-8 border border-[#333333] max-w-md mx-auto">
               <Users className="w-12 h-12 text-[#7a7270] mx-auto mb-4" />
@@ -192,24 +189,6 @@ export default function Programs() {
           </Link>
         </div>
       </div>
-
-      <style jsx>{`
-        .scrollbar-custom {
-          -webkit-overflow-scrolling: touch;
-          scroll-behavior: smooth;
-        }
-        .scrollbar-custom::-webkit-scrollbar {
-          height: 4px;
-        }
-        .scrollbar-custom::-webkit-scrollbar-track {
-          background: #1a1a1a;
-          border-radius: 10px;
-        }
-        .scrollbar-custom::-webkit-scrollbar-thumb {
-          background: #c9a84c;
-          border-radius: 10px;
-        }
-      `}</style>
     </section>
   );
 }
