@@ -2,7 +2,8 @@ const MAX_EDGE = 1600;
 const SKIP_BELOW_BYTES = 1.5 * 1024 * 1024;
 
 /**
- * Downscale large images and convert to WebP before upload.
+ * Downscale large images and convert to JPEG before upload.
+ * JPEG (not WebP) so flyers display on older Safari.
  * Returns the original file if anything goes wrong (or it's a GIF).
  */
 export async function prepareImage(file: File): Promise<File> {
@@ -14,7 +15,11 @@ export async function prepareImage(file: File): Promise<File> {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
 
-    if (scale === 1 && file.size <= SKIP_BELOW_BYTES) {
+    if (
+      scale === 1 &&
+      file.size <= SKIP_BELOW_BYTES &&
+      file.type !== "image/webp"
+    ) {
       bitmap.close();
       return file;
     }
@@ -27,16 +32,18 @@ export async function prepareImage(file: File): Promise<File> {
       bitmap.close();
       return file;
     }
+    ctx.fillStyle = "#ffffff"; // JPEG has no transparency
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close();
 
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/webp", 0.88),
+      canvas.toBlob(resolve, "image/jpeg", 0.9),
     );
-    if (!blob || blob.size >= file.size) return file;
+    if (!blob) return file;
 
-    return new File([blob], `${file.name.replace(/\.\w+$/, "")}.webp`, {
-      type: "image/webp",
+    return new File([blob], `${file.name.replace(/\.\w+$/, "")}.jpg`, {
+      type: "image/jpeg",
     });
   } catch {
     return file;

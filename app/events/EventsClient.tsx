@@ -11,8 +11,10 @@ type Filter = "all" | "upcoming" | "past";
 
 export default function EventsClient({
   initialEvents,
+  loadFailed = false,
 }: {
   initialEvents: DbEvent[];
+  loadFailed?: boolean;
 }) {
   const [events] = useState(initialEvents);
   const [filter, setFilter] = useState<Filter>("all");
@@ -134,10 +136,12 @@ export default function EventsClient({
               <div className="bg-[#1a1a1a] rounded-2xl p-8 border border-[#333333] max-w-md mx-auto">
                 <Search className="w-12 h-12 text-[#7a7270] mx-auto mb-4" />
                 <h3 className="text-lg font-bold text-white mb-2">
-                  No events found
+                  {loadFailed ? "We couldn't load events" : "No events found"}
                 </h3>
                 <p className="text-sm text-[#7a7270]">
-                  Try adjusting your filters.
+                  {loadFailed
+                    ? "Something went wrong on our side. Please refresh in a minute."
+                    : "Try adjusting your filters."}
                 </p>
               </div>
             </div>
