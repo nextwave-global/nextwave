@@ -17,7 +17,12 @@ import {
 import { CelebrationCanvas, type CelebrationHandle } from "./CelebrationCanvas";
 import { GiftBoxReveal } from "./GiftBoxReveal";
 import { KeepsakeCard, type KeepsakeCardPayload } from "./KeepsakeCard";
-import { playBlushChime, triggerHaptic } from "./sound";
+import {
+  disposeBackgroundMusic,
+  playBlushChime,
+  setBackgroundMusicEnabled,
+  triggerHaptic,
+} from "./sound";
 import { StoryShell, type StorySlide } from "./StoryShell";
 
 const APPLAUSE_KEY = "nw_team_unwrapped_applause_v1";
@@ -123,6 +128,7 @@ export function AdminUnwrappedClient() {
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
+      disposeBackgroundMusic();
     };
   }, []);
 
@@ -134,6 +140,12 @@ export function AdminUnwrappedClient() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [cardModalAdmin]);
+
+  const toggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    setBackgroundMusicEnabled(next);
+  };
 
   const fireBlush = (admin: AdminHonoree) => {
     addApplause(admin.slug);
@@ -177,7 +189,7 @@ export function AdminUnwrappedClient() {
   const boxGlow = focusAdmin?.glowRgba ?? "rgba(240, 217, 140, 0.34)";
 
   const slides: StorySlide[] = [
-    // Slide 1: Velvet opening
+    // Slide 1: Opening
     {
       id: "team-intro",
       durationMs: 7500,
@@ -215,12 +227,12 @@ export function AdminUnwrappedClient() {
           <p className="mt-5 text-sm sm:text-base text-[#c6beb3] leading-relaxed max-w-xl mx-auto">
             {focusAdmin
               ? focusAdmin.openingWhisper
-              : "Celebrating the amazing administrators who have contributed to building NextWave Global. Students see the flyers and live rooms—we kept receipts on the people behind them."}
+              : "Celebrating the amazing administrators who have contributed to building NextWave Global. People see the flyers and live events, so this is for the team behind them."}
           </p>
         </div>
       ),
     },
-    // Slide 2: Interactive Constellation of the 6 admins
+    // Slide 2: Interactive grid of the 6 admins
     {
       id: "constellation",
       durationMs: 10000,
@@ -229,7 +241,7 @@ export function AdminUnwrappedClient() {
       content: (
         <div className="text-center py-2">
           <p className="text-xs font-bold uppercase tracking-[0.26em] text-[#c9a84c]">
-            The Six Behind The Wave
+            The Six Behind NextWave
           </p>
           <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">
             Tap a name to jump right to their tribute
@@ -282,7 +294,7 @@ export function AdminUnwrappedClient() {
         </div>
       ),
     },
-    // Slides 3–8: Individual spotlight tributes
+    // Slides 3 to 8: Individual spotlight tributes
     ...orderedTeam.map((admin): StorySlide => {
       const hearts = applauseMap[admin.slug] ?? 0;
       return {
@@ -348,7 +360,7 @@ export function AdminUnwrappedClient() {
                 </span>
               </div>
 
-              {/* Whisper + Blush headline */}
+              {/* Whisper + Headline */}
               <div>
                 <p className="text-xs italic text-[#9b938a] mb-2">
                   &ldquo;{admin.openingWhisper}&rdquo;
@@ -409,7 +421,7 @@ export function AdminUnwrappedClient() {
                 ))}
               </div>
 
-              {/* Interactive blush + holographic keepsake buttons */}
+              {/* Interactive flowers + holographic keepsake buttons */}
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <button
                   type="button"
@@ -454,14 +466,14 @@ export function AdminUnwrappedClient() {
         <div className="text-center max-w-3xl mx-auto py-3">
           <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.26em] text-[#f0d98c]">
             <Sparkles className="h-3.5 w-3.5" />
-            Take A Bow, Legends
+            Take A Bow
           </p>
           <h2 className="mt-2 text-3xl sm:text-5xl font-black tracking-tight text-white">
-            Thank you for building this with heart.
+            Thank you for building this together.
           </h2>
           <p className="mt-3 text-sm text-[#b8b0a8] max-w-xl mx-auto">
-            Copy any personal link below so each admin opens a sealed gift box
-            addressed strictly to them.
+            Copy any personal link below so each admin opens a gift box
+            addressed directly to them.
           </p>
 
           <div className="mt-7 grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-left">
@@ -528,6 +540,10 @@ export function AdminUnwrappedClient() {
             <Sparkles className="h-4 w-4" />
             Pop confetti for the whole team
           </button>
+
+          <p className="mt-6 text-sm font-semibold text-[#f0d98c]">
+            That&apos;s all for now, see you next year.
+          </p>
         </div>
       ),
     },
@@ -541,7 +557,7 @@ export function AdminUnwrappedClient() {
         <GiftBoxReveal
           eyebrow={
             focusAdmin
-              ? "Sealed With Gratitude · Just For You"
+              ? "Sealed With Gratitude, Just For You"
               : "NextWave Global · Admin Circle"
           }
           title={
@@ -552,14 +568,14 @@ export function AdminUnwrappedClient() {
           subtitle={
             focusAdmin
               ? focusAdmin.openingWhisper
-              : "Samson, Paul, Kenny, Abigail, George & Olamide — tap three times to unwrap your flowers."
+              : "Samson, Paul, Kenny, Abigail, George, and Olamide. Tap the box three times to open your tribute."
           }
           accentHex={boxAccent}
           glowRgba={boxGlow}
           tagLabel={focusAdmin ? focusAdmin.monogram : "VIP"}
           burstPalette={[boxAccent, "#fff6e0", "#f0a0b8", "#49c991", "#c3a3ff"]}
           soundEnabled={soundEnabled}
-          onToggleSound={() => setSoundEnabled((v) => !v)}
+          onToggleSound={toggleSound}
           onTriggerBurst={(p) => fxRef.current?.burst("confetti", 0.5, 0.48, p)}
           onOpened={() => setOpened(true)}
         />
@@ -570,13 +586,13 @@ export function AdminUnwrappedClient() {
           onChangeIndex={setActiveIndex}
           editionLabel={
             focusAdmin
-              ? `For ${focusAdmin.name} · 2026`
+              ? `For ${focusAdmin.name}, 2026`
               : "Admin Circle · 2026 Unwrapped"
           }
           backHref="/"
           backLabel="Site"
           soundEnabled={soundEnabled}
-          onToggleSound={() => setSoundEnabled((v) => !v)}
+          onToggleSound={toggleSound}
           onReplayBox={() => {
             setActiveIndex(0);
             setOpened(false);
@@ -585,7 +601,7 @@ export function AdminUnwrappedClient() {
         />
       )}
 
-      {/* Floating blush reaction toast */}
+      {/* Floating reaction toast */}
       {toast && (
         <div
           role="status"
