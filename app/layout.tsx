@@ -2,8 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AdminBar } from "@/components/admin/AdminBar";
+import { ChristmasEffects } from "@/components/holiday/ChristmasEffects";
 
 const inter = Inter({ subsets: ["latin"] });
+
+// Adds `no-flex-gap` to <html> on browsers that ignore `gap` in flexbox
+// (Safari < 14.1); tailwind.config.ts then fakes it with margins.
+const FLEX_GAP_CHECK = `(function(){try{var d=document,f=d.createElement("div");f.style.display="flex";f.style.flexDirection="column";f.style.rowGap="1px";f.appendChild(d.createElement("div"));f.appendChild(d.createElement("div"));d.documentElement.appendChild(f);var ok=f.scrollHeight===1;d.documentElement.removeChild(f);if(!ok)d.documentElement.className+=" no-flex-gap"}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -54,10 +59,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: FLEX_GAP_CHECK }} />
+      </head>
       <body className={inter.className}>
         {children}
         <AdminBar />
+        <ChristmasEffects />
       </body>
     </html>
   );

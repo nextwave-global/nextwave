@@ -48,7 +48,7 @@ const FAQ = [
   },
   {
     q: "Can I register twice with the same email?",
-    a: "Each email can register once per event. Registering again just shows you your existing registration.",
+    a: "Each email can register once per event. If you try again, we'll show you your payment details (if you haven't paid yet) or remind you to check your email for your meeting link.",
   },
   {
     q: "Registration is closed or the event is full.",
@@ -65,6 +65,10 @@ const FAQ = [
   {
     q: "Will I get a reminder?",
     a: "Yes. If you're registered (and your payment is verified, for paid events), we email you a reminder with your meeting link within 24 hours of the event starting.",
+  },
+  {
+    q: "How do I send my payment receipt?",
+    a: "After you register for a paid event, tap Send receipt on WhatsApp on the event page (or in your email). It opens a chat with us with your name, event and payment reference already filled in. Just attach your receipt.",
   },
 ];
 

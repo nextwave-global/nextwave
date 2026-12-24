@@ -16,6 +16,7 @@ export interface RegistrationEmailOptions {
   accountName?: string | null;
   accountNumber?: string | null;
   paymentInstructions?: string | null;
+  receiptUrl?: string | null;
 }
 
 export interface ConfirmationEmailOptions {
@@ -61,6 +62,12 @@ export async function sendRegistrationEmail(
       ])}
       <p>Use your reference as the transfer description so we can match your payment.</p>
       ${o.paymentInstructions ? `<p>${escapeHtml(o.paymentInstructions)}</p>` : ""}
+      ${
+        o.receiptUrl
+          ? `<p style="text-align:center;margin:24px 0 8px;"><a href="${escapeHtml(o.receiptUrl)}" style="${WHATSAPP_BUTTON}">Send your receipt on WhatsApp</a></p>
+             <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:0;">After paying, send us your receipt to get verified faster.</p>`
+          : ""
+      }
       <p>Once your payment is verified, we'll email your personal meeting link.</p>`
     : meetingButton(o.meetingToken);
 
@@ -196,6 +203,8 @@ function extractFailure(result: unknown): string | null {
 
 const BUTTON =
   "background:#b08d21;color:#ffffff;padding:12px 24px;text-decoration:none;border-radius:6px;font-weight:600;display:inline-block;";
+const WHATSAPP_BUTTON =
+  "background:#25D366;color:#ffffff;padding:12px 24px;text-decoration:none;border-radius:6px;font-weight:600;display:inline-block;";
 
 function appBaseUrl(): string {
   return (

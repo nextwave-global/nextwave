@@ -10,31 +10,32 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",
-    "framer-motion": "^13.3.0",
     "lucide-react": "^1.46.0",
-    "next": "16.3.5",
+    "next": "15.5.29",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-social-icons": "^6.26.0",
     "sequenzy": "^2.1.140"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "autoprefixer": "^10.7.1",
     "eslint": "^9",
     "eslint-config-next": "16.3.5",
-    "tailwindcss": "^4",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^3.4.19",
     "typescript": "^5"
   },
   "packageManager": "pnpm@11.21.0",
   "browserslist": [
-    "chrome >= 90",
-    "safari >= 14.1",
-    "firefox >= 88",
-    "edge >= 90",
-    "ios_saf >= 14.5",
+    "chrome >= 64",
+    "edge >= 79",
+    "firefox >= 67",
+    "safari >= 12",
+    "ios_saf >= 12",
+    "samsung >= 9",
     "not dead"
   ]
 }

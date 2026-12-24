@@ -19,10 +19,12 @@ export const revalidate = 60; // ISR
 
 export default async function EventsPage() {
   let events: DbEvent[] = [];
+  let loadFailed = false;
   try {
     events = await getAllEvents();
   } catch (error) {
+    loadFailed = true;
     console.error("Events page: failed to load events", error);
   }
-  return <EventsClient initialEvents={events} />;
+  return <EventsClient initialEvents={events} loadFailed={loadFailed} />;
 }

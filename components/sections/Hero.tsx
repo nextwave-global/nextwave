@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, GraduationCap } from "lucide-react";
-import { EventSpotlight } from "@/components/sections/EventSpotlight";
+import {
+  HeroHolidayBadge,
+  HeroHolidayDecor,
+} from "../holiday/HeroHolidayDecor";
+import { EventSpotlight } from "../sections/EventSpotlight";
 import { SITE } from "@/lib/site";
 import type { DbEvent } from "@/types/db";
 
@@ -27,30 +31,32 @@ export default function Hero({ event, stats }: Props) {
   ].filter((s): s is { value: string; label: string } => Boolean(s));
 
   return (
-    <section className="relative min-h-[100svh] flex items-center px-4 sm:px-6 pt-28 pb-16 overflow-hidden bg-[#0d0d0d]">
+    <section className="relative hero-min-h flex items-center px-4 sm:px-6 pt-28 pb-16 overflow-hidden bg-[#0d0d0d]">
       {/* Backdrop: soft gold glow + faint grid that fades out at the edges */}
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_25%_20%,rgba(201,168,76,0.12),transparent_55%)]" />
       <div className="absolute inset-0 pointer-events-none opacity-60 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)] [-webkit-mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+      <HeroHolidayDecor />
 
       <div className="relative z-10 max-w-6xl mx-auto w-full grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-center">
         {/* Left: message */}
         <div className="text-center lg:text-left">
-          <p
-            className="fade-up inline-flex items-center gap-2 text-[#c9a84c] text-xs font-bold uppercase tracking-[0.25em] mb-5"
+          <div
+            className="fade-up flex flex-wrap items-center justify-center lg:justify-start gap-2.5 mb-5"
             style={fade(0)}
           >
-            <span className="w-8 h-px bg-[#c9a84c]" />
-            {SITE.name}
-          </p>
+            <p className="inline-flex items-center gap-2 text-[#c9a84c] text-xs font-bold uppercase tracking-[0.25em]">
+              <span className="w-8 h-px bg-[#c9a84c]" />
+              {SITE.name}
+            </p>
+            <HeroHolidayBadge />
+          </div>
 
           <h1
             className="fade-up text-6xl sm:text-7xl xl:text-8xl font-black tracking-tighter leading-[0.98] mb-6"
             style={fade(80)}
           >
             <span className="block text-white">LEARN.</span>
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#c9a84c] to-[#f0d98c]">
-              EARN.
-            </span>
+            <span className="block text-gold-gradient">EARN.</span>
             <span className="block text-white">LEAD.</span>
           </h1>
 
