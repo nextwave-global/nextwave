@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -11,7 +12,6 @@ import {
   Heart,
   Layers,
   Share2,
-  Sparkles,
   Trophy,
 } from "lucide-react";
 import type { PublicUnwrappedData } from "@/lib/unwrapped-data";
@@ -143,7 +143,13 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
       content: (
         <div className="text-center py-6">
           <p className="inline-flex items-center gap-2 rounded-full border border-[#c9a84c]/40 bg-[#c9a84c]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.24em] text-[#f0d98c] mb-6 nw-badge-pop">
-            <Sparkles className="h-3.5 w-3.5" />
+            <Image
+              src="/logo.png"
+              alt="NextWave Global"
+              width={16}
+              height={16}
+              className="h-4 w-4 rounded-sm object-contain"
+            />
             NextWave Global · Year in Review
           </p>
           <h1 className="text-7xl sm:text-8xl md:text-9xl font-black tracking-tighter leading-none nw-shimmer-text">
