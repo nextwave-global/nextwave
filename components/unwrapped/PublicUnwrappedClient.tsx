@@ -24,11 +24,18 @@ function CountUp({ target }: { target: number }) {
   const [value, setValue] = useState(0);
 
   useEffect(() => {
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const start = performance.now();
-    const duration = 950;
+    const duration = reduced ? 0 : 950;
     let raf = 0;
 
     const step = (now: number) => {
+      if (duration === 0) {
+        setValue(target);
+        return;
+      }
       const progress = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
       setValue(Math.round(target * eased));
@@ -50,7 +57,7 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
   const fxRef = useRef<CelebrationHandle>(null);
 
   const posterCard: KeepsakeCardPayload = {
-    eyebrow: "Nextwave Global · Unwrapped",
+    eyebrow: "NextWave Global · Unwrapped",
     monogram: "NW",
     title: `${data.year} Wrapped`,
     subtitle: "Learn · Earn · Lead",
@@ -77,14 +84,14 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
 
   const handleShare = async () => {
     const url = typeof window !== "undefined" ? window.location.href : "";
-    const shareText = `Nextwave Global ${data.year} Unwrapped — ${data.eventsHosted} events and a whole year of learning, earning, and leading.`;
+    const shareText = `NextWave Global ${data.year} Unwrapped — ${data.eventsHosted} events and a whole year of learning, earning, and leading.`;
     if (
       typeof navigator !== "undefined" &&
       typeof navigator.share === "function"
     ) {
       try {
         await navigator.share({
-          title: `Nextwave Global ${data.year} Unwrapped`,
+          title: `NextWave Global ${data.year} Unwrapped`,
           text: shareText,
           url,
         });
@@ -112,7 +119,7 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
         <div className="text-center py-6">
           <p className="inline-flex items-center gap-2 rounded-full border border-[#c9a84c]/40 bg-[#c9a84c]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.24em] text-[#f0d98c] mb-6 nw-badge-pop">
             <Sparkles className="h-3.5 w-3.5" />
-            Nextwave Global · Year in Review
+            NextWave Global · Year in Review
           </p>
           <h1 className="text-7xl sm:text-8xl md:text-9xl font-black tracking-tighter leading-none nw-shimmer-text">
             {data.year}
@@ -383,7 +390,7 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
       <CelebrationCanvas ref={fxRef} />
       {!opened ? (
         <GiftBoxReveal
-          eyebrow="Nextwave Global · Year in Review"
+          eyebrow="NextWave Global · Year in Review"
           title={`Your ${data.year} Unwrapped`}
           subtitle="Six rooms, thousands of sparks, one unforgettable wave. Tap three times to crack open the vault."
           accentHex="#f0d98c"
@@ -399,7 +406,7 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
           slides={slides}
           activeIndex={activeIndex}
           onChangeIndex={setActiveIndex}
-          editionLabel={`Nextwave · ${data.year} Unwrapped`}
+          editionLabel={`NextWave · ${data.year} Unwrapped`}
           backHref="/"
           backLabel="Home"
           soundEnabled={soundEnabled}
