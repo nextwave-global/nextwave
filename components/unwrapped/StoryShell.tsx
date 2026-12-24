@@ -49,8 +49,21 @@ export function StoryShell({
   pausedExternally = false,
 }: StoryShellProps) {
   const [autoPlay, setAutoPlay] = useState(true);
-  const [progress, setProgress] = useState(0);
+  const [prevActiveIndex, setPrevActiveIndex] = useState(activeIndex);
+  const [progressState, setProgressState] = useState({
+    index: activeIndex,
+    value: 0,
+  });
+  const progressRef = useRef({ index: activeIndex, value: 0 });
   const touchStartX = useRef<number | null>(null);
+
+  if (prevActiveIndex !== activeIndex) {
+    setPrevActiveIndex(activeIndex);
+    setProgressState({ index: activeIndex, value: 0 });
+  }
+
+  const progress =
+    progressState.index === activeIndex ? progressState.value : 0;
 
   const currentSlide = slides[activeIndex] ?? slides[0];
   const duration = currentSlide?.durationMs ?? DEFAULT_DURATION_MS;
@@ -69,9 +82,11 @@ export function StoryShell({
     }
   }, [activeIndex, onChangeIndex, soundEnabled]);
 
-  // Reset progress bar whenever the slide changes
+  // Keep progress ref synced whenever slide index changes
   useEffect(() => {
-    setProgress(0);
+    if (progressRef.current.index !== activeIndex) {
+      progressRef.current = { index: activeIndex, value: 0 };
+    }
   }, [activeIndex]);
 
   // Auto-advance timer (pauses cleanly on last slide, modal, or hidden tab)
@@ -79,18 +94,22 @@ export function StoryShell({
     if (!autoPlay || pausedExternally || activeIndex >= slides.length - 1) {
       return;
     }
+    if (progressRef.current.index !== activeIndex) {
+      progressRef.current = { index: activeIndex, value: 0 };
+    }
     const tickMs = 60;
     const step = (tickMs / duration) * 100;
     const id = window.setInterval(() => {
       if (document.hidden) return;
-      setProgress((prev) => {
-        const next = prev + step;
-        if (next >= 100) {
-          onChangeIndex(Math.min(activeIndex + 1, slides.length - 1));
-          return 0;
-        }
-        return next;
-      });
+      const next = progressRef.current.value + step;
+      if (next >= 100) {
+        progressRef.current = { index: activeIndex, value: 0 };
+        window.clearInterval(id);
+        onChangeIndex(Math.min(activeIndex + 1, slides.length - 1));
+        return;
+      }
+      progressRef.current = { index: activeIndex, value: next };
+      setProgressState({ index: activeIndex, value: next });
     }, tickMs);
 
     return () => window.clearInterval(id);
@@ -110,6 +129,13 @@ export function StoryShell({
       if (e.key === "ArrowRight") goNext();
       else if (e.key === "ArrowLeft") goPrev();
       else if (e.key === " ") {
+        const target = e.target;
+        if (
+          target instanceof HTMLElement &&
+          target.closest("button, a, input, textarea, select")
+        ) {
+          return;
+        }
         e.preventDefault();
         setAutoPlay((v) => !v);
       }
@@ -153,7 +179,7 @@ export function StoryShell({
 
       {/* Top chrome: progress bars + controls */}
       <header className="relative z-30 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-2">
-        <div className="flex items-center gap-1.5 mb-3">
+        <div className="flex items-center gap-1.5 mb-2">
           {slides.map((s, idx) => {
             const fill =
               idx < activeIndex ? 100 : idx === activeIndex ? progress : 0;
@@ -162,11 +188,12 @@ export function StoryShell({
                 key={s.id}
                 type="button"
                 aria-label={`Go to slide ${idx + 1}`}
+                aria-current={idx === activeIndex ? "step" : undefined}
                 onClick={() => {
                   playTap(soundEnabled);
                   onChangeIndex(idx);
                 }}
-                className="flex-1 h-1.5 py-0.5 flex items-center focus:outline-none group"
+                className="flex-1 py-3 flex items-center focus:outline-none group"
               >
                 <span className="w-full h-1 rounded-full bg-white/15 overflow-hidden block">
                   <span
@@ -241,10 +268,10 @@ export function StoryShell({
       </header>
 
       {/* Main animated stage */}
-      <main className="relative z-20 flex-1 flex items-center justify-center px-4 sm:px-6 py-4 overflow-y-auto">
+      <main className="relative z-20 flex-1 flex flex-col px-4 sm:px-6 py-4 overflow-y-auto">
         <div
           key={currentSlide.id}
-          className="w-full max-w-4xl mx-auto nw-slide-enter"
+          className="w-full max-w-4xl mx-auto my-auto nw-slide-enter"
         >
           {currentSlide.content}
         </div>
