@@ -121,7 +121,7 @@ export const PUBLIC_UNWRAPPED_2026: PublicUnwrappedData = {
     month: "January to December 2026",
     title: "Four sessions and two major builds",
     caption:
-      "A full year of showing up—from Starting Tech with Limited Resources in March to Survive and Thrive in December, while building both the NextWave Academy and the digital Library along the way.",
+      "A full year of showing up - from Starting Tech with Limited Resources in March to Survive and Thrive in December, while building both the NextWave Academy and the digital Library along the way.",
   },
   pillarSplit: [
     {
