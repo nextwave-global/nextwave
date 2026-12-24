@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AdminBar } from "@/components/admin/AdminBar";
+import { ChristmasEffects } from "@/components/holiday/ChristmasEffects";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -65,6 +66,7 @@ export default function RootLayout({
       <body className={inter.className}>
         {children}
         <AdminBar />
+        <ChristmasEffects />
       </body>
     </html>
   );

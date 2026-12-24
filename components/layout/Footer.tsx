@@ -4,6 +4,8 @@ import { SocialIcon } from "react-social-icons";
 import { ArrowUp, Lock, Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { FooterHolidayLine } from "@/components/holiday/FooterHolidayLine";
+import { useChristmasSeason } from "@/hooks/useHoliday";
 import { SITE } from "@/lib/site";
 
 const FOOTER_LINKS = [
@@ -21,9 +23,15 @@ const SOCIALS = [
 ];
 
 export default function Footer() {
+  const isChristmas = useChristmasSeason();
+
   return (
     <footer className="border-t border-white/10 bg-[#090909] text-white">
-      <div className="mx-auto max-w-6xl px-5 py-10 sm:px-6 md:py-12">
+      <div
+        className={`mx-auto max-w-6xl px-5 pt-10 sm:px-6 md:pt-12 ${
+          isChristmas ? "pb-20" : "pb-10 md:pb-12"
+        }`}
+      >
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
             <Link
@@ -39,7 +47,7 @@ export default function Footer() {
                 className="h-10 w-10"
               />
               <span className="text-xl font-bold tracking-tight">
-                Nextwave <span className="text-[#c9a84c]">Global</span>
+                NextWave <span className="text-[#c9a84c]">Global</span>
               </span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-[#aaa39a]">
@@ -98,9 +106,11 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <FooterHolidayLine />
+
+        <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-[#77716a]">
-            © {new Date().getFullYear()} Nextwave Global. All rights reserved.
+            © {new Date().getFullYear()} NextWave Global. All rights reserved.
           </p>
           <div className="flex items-center justify-between gap-4 sm:justify-end">
             <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#77716a]">
