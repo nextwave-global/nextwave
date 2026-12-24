@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Sparkles, Volume2, VolumeX } from "lucide-react";
-import { playBoxShake, playRevealChord, triggerHaptic } from "./sound";
+import {
+  playBoxShake,
+  playRevealChord,
+  startBackgroundMusic,
+  triggerHaptic,
+} from "./sound";
 
 interface GiftBoxRevealProps {
   eyebrow: string;
@@ -19,9 +24,9 @@ interface GiftBoxRevealProps {
 }
 
 const TAP_PROMPTS = [
-  "Tap the box to unseal",
-  "Ooh, it's glowing — tap again",
-  "One last tap to open",
+  "Tap the box to open",
+  "Nice, it's glowing. Tap again",
+  "One last tap",
 ];
 
 export function GiftBoxReveal({
@@ -53,6 +58,7 @@ export function GiftBoxReveal({
     if (opening) return;
     setOpening(true);
     setTaps(3);
+    startBackgroundMusic(soundEnabled);
     playRevealChord(soundEnabled);
     triggerHaptic([20, 40, 60]);
     onTriggerBurst(burstPalette);
@@ -64,6 +70,7 @@ export function GiftBoxReveal({
 
   const handleTap = () => {
     if (opening) return;
+    startBackgroundMusic(soundEnabled);
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -137,7 +144,7 @@ export function GiftBoxReveal({
       <button
         type="button"
         onClick={onToggleSound}
-        aria-label={soundEnabled ? "Mute chimes" : "Enable chimes"}
+        aria-label={soundEnabled ? "Mute audio" : "Enable audio"}
         className="absolute top-5 right-5 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3.5 py-2 text-xs font-semibold text-[#d7d0c7] hover:border-[#c9a84c]/60 hover:text-[#f0d98c] transition"
       >
         {soundEnabled ? (
