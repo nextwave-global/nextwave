@@ -57,7 +57,7 @@ function addApplause(slug: string): void {
 
 function toKeepsakePayload(admin: AdminHonoree): KeepsakeCardPayload {
   return {
-    eyebrow: "Nextwave Global · Admin Honors",
+    eyebrow: "NextWave Global · Admin Honors",
     monogram: admin.monogram,
     title: admin.name,
     subtitle: admin.displayTitle,
@@ -99,6 +99,7 @@ export function AdminUnwrappedClient() {
   );
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
   const fxRef = useRef<CelebrationHandle>(null);
 
   const rawApplause = useSyncExternalStore(
@@ -116,9 +117,23 @@ export function AdminUnwrappedClient() {
 
   useEffect(() => {
     return () => {
-      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
     };
   }, []);
+
+  useEffect(() => {
+    if (!cardModalAdmin) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCardModalAdmin(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cardModalAdmin]);
 
   const fireBlush = (admin: AdminHonoree) => {
     addApplause(admin.slug);
@@ -134,7 +149,9 @@ export function AdminUnwrappedClient() {
     ]);
 
     setToast({ text: line, color: admin.accentHex });
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2600);
   };
 
@@ -147,7 +164,10 @@ export function AdminUnwrappedClient() {
     try {
       await navigator.clipboard.writeText(url);
       setCopiedSlug(slug);
-      window.setTimeout(() => setCopiedSlug(null), 2000);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopiedSlug(null), 2000);
     } catch {
       // Ignore clipboard failures
     }
@@ -174,7 +194,7 @@ export function AdminUnwrappedClient() {
             }}
           >
             <Crown className="h-3.5 w-3.5" />
-            Private Edition · Admin Circle
+            The People Behind the Progress
           </p>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white leading-[1.05]">
             {focusAdmin ? (
@@ -195,7 +215,7 @@ export function AdminUnwrappedClient() {
           <p className="mt-5 text-sm sm:text-base text-[#c6beb3] leading-relaxed max-w-xl mx-auto">
             {focusAdmin
               ? focusAdmin.openingWhisper
-              : "Students see the posters, the links, and the live sessions. Almost nobody sees the late nights, quiet saves, and heart that made it real. We did—and we kept receipts."}
+              : "Celebrating the amazing administrators who have contributed to building NextWave Global. Students see the flyers and live rooms—we kept receipts on the people behind them."}
           </p>
         </div>
       ),
@@ -244,7 +264,7 @@ export function AdminUnwrappedClient() {
                     {admin.name}
                     {admin.isRoyal && (
                       <Crown
-                        className="h-3.5 w-3.5"
+                        className="h-3.5 w-3.5 shrink-0"
                         style={{ color: admin.accentHex }}
                       />
                     )}
@@ -253,7 +273,7 @@ export function AdminUnwrappedClient() {
                     className="text-[10px] font-bold uppercase tracking-[0.16em] mt-1"
                     style={{ color: admin.accentHex }}
                   >
-                    {admin.archetype}
+                    {admin.displayTitle}
                   </p>
                 </button>
               );
@@ -304,7 +324,7 @@ export function AdminUnwrappedClient() {
                       {admin.name}
                       {admin.isRoyal && (
                         <Crown
-                          className="h-5 w-5"
+                          className="h-5 w-5 shrink-0"
                           style={{ color: admin.accentHex }}
                         />
                       )}
@@ -333,10 +353,7 @@ export function AdminUnwrappedClient() {
                 <p className="text-xs italic text-[#9b938a] mb-2">
                   &ldquo;{admin.openingWhisper}&rdquo;
                 </p>
-                <h2
-                  className="text-2xl sm:text-4xl font-black tracking-tight leading-[1.12]"
-                  style={{ color: "#ffffff" }}
-                >
+                <h2 className="text-2xl sm:text-4xl font-black tracking-tight leading-[1.12] text-white">
                   {admin.blushHeadline}
                 </h2>
                 <p className="mt-3 text-sm text-[#d2cabf] leading-relaxed max-w-2xl">
@@ -347,9 +364,9 @@ export function AdminUnwrappedClient() {
               {/* Impact bullets + Signature stat */}
               <div className="grid md:grid-cols-[1fr_auto] gap-4 items-stretch">
                 <ul className="space-y-2">
-                  {admin.contributions.map((line, i) => (
+                  {admin.contributions.map((line) => (
                     <li
-                      key={i}
+                      key={line}
                       className="flex items-start gap-2.5 text-xs sm:text-sm text-[#e4ddd3] rounded-xl bg-white/[0.03] border border-white/[0.07] px-3.5 py-2.5"
                     >
                       <span
@@ -525,17 +542,17 @@ export function AdminUnwrappedClient() {
           eyebrow={
             focusAdmin
               ? "Sealed With Gratitude · Just For You"
-              : "Nextwave Global · Admin Circle"
+              : "NextWave Global · Admin Circle"
           }
           title={
             focusAdmin
               ? `A gift for ${focusAdmin.name}`
-              : "For the six who built 2026"
+              : "The People Behind the Progress"
           }
           subtitle={
             focusAdmin
               ? focusAdmin.openingWhisper
-              : "Samson, Kenny, Olamide, Joan, Paul & Queen Abigail — tap three times to unwrap your flowers."
+              : "Samson, Paul, Kenny, Abigail, George & Olamide — tap three times to unwrap your flowers."
           }
           accentHex={boxAccent}
           glowRgba={boxGlow}
@@ -572,11 +589,11 @@ export function AdminUnwrappedClient() {
       {toast && (
         <div
           role="status"
-          className="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 rounded-full border bg-[#0e0d0c]/95 px-5 py-2.5 text-xs font-bold shadow-2xl whitespace-nowrap nw-badge-pop"
+          className="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 rounded-full border bg-[#0e0d0c]/95 px-5 py-2.5 text-xs font-bold shadow-2xl max-w-[calc(100vw-2rem)] text-center nw-badge-pop"
           style={{
             borderColor: `${toast.color}88`,
             color: toast.color,
-            boxShadow: `0 12px 35px rgba(0,0,0,0.65)`,
+            boxShadow: "0 12px 35px rgba(0,0,0,0.65)",
           }}
         >
           {toast.text}
@@ -590,11 +607,11 @@ export function AdminUnwrappedClient() {
           aria-modal="true"
           aria-label={`${cardModalAdmin.name} keepsake card`}
           onClick={() => setCardModalAdmin(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-black/85 backdrop-blur-md p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative flex flex-col items-center gap-4 w-full max-w-sm nw-badge-pop"
+            className="relative m-auto flex flex-col items-center gap-4 w-full max-w-sm nw-badge-pop"
           >
             <button
               type="button"
