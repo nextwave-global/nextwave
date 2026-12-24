@@ -17,7 +17,12 @@ import type { PublicUnwrappedData } from "@/lib/unwrapped-data";
 import { CelebrationCanvas, type CelebrationHandle } from "./CelebrationCanvas";
 import { GiftBoxReveal } from "./GiftBoxReveal";
 import { KeepsakeCard, type KeepsakeCardPayload } from "./KeepsakeCard";
-import { playBlushChime, triggerHaptic } from "./sound";
+import {
+  disposeBackgroundMusic,
+  playBlushChime,
+  setBackgroundMusicEnabled,
+  triggerHaptic,
+} from "./sound";
 import { StoryShell, type StorySlide } from "./StoryShell";
 
 function CountUp({ target }: { target: number }) {
@@ -56,6 +61,18 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
   const [copied, setCopied] = useState(false);
   const fxRef = useRef<CelebrationHandle>(null);
 
+  useEffect(() => {
+    return () => {
+      disposeBackgroundMusic();
+    };
+  }, []);
+
+  const toggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    setBackgroundMusicEnabled(next);
+  };
+
   const posterCard: KeepsakeCardPayload = {
     eyebrow: "NextWave Global · Unwrapped",
     monogram: "NW",
@@ -64,7 +81,7 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
     badge: `${data.eventsHosted} Events Hosted`,
     quote: data.tagline,
     statValue: String(data.eventsHosted),
-    statLabel: "Unforgettable events in 2026",
+    statLabel: `Events hosted in ${data.year}`,
     accentHex: "#f0d98c",
     glowRgba: "rgba(201, 168, 76, 0.28)",
     fileName: `nextwave-global-${data.year}-unwrapped`,
@@ -84,7 +101,7 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
 
   const handleShare = async () => {
     const url = typeof window !== "undefined" ? window.location.href : "";
-    const shareText = `NextWave Global ${data.year} Unwrapped — ${data.eventsHosted} events and a whole year of learning, earning, and leading.`;
+    const shareText = `NextWave Global ${data.year} Unwrapped: ${data.eventsHosted} events across ${data.year}, built for students learning, earning, and leading.`;
     if (
       typeof navigator !== "undefined" &&
       typeof navigator.share === "function"
@@ -97,7 +114,7 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
         });
         return;
       } catch {
-        // User cancelled or share unavailable — fall through to copy
+        // User cancelled or share unavailable, fall through to copy
       }
     }
     try {
@@ -125,7 +142,7 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
             {data.year}
           </h1>
           <h2 className="mt-4 text-3xl sm:text-5xl font-black tracking-tight text-white">
-            What a wave.
+            What a year.
           </h2>
           <p className="mt-5 max-w-xl mx-auto text-sm sm:text-base text-[#b8b0a8] leading-relaxed">
             {data.heroSubline}
@@ -187,20 +204,21 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
               Every Stop of {data.year}
             </p>
             <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">
-              The rooms that changed the year
+              The four events of {data.year}
             </h2>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-3 max-w-3xl mx-auto">
+          <div className="grid sm:grid-cols-2 gap-3.5 max-w-3xl mx-auto">
             {data.events.map((ev, idx) => (
               <div
                 key={ev.id}
-                className="rounded-2xl border border-white/10 bg-[#131312]/90 p-4 flex flex-col gap-1.5 transition hover:border-[#c9a84c]/45"
+                className="rounded-2xl border border-white/10 bg-[#131312]/90 p-5 flex flex-col gap-2 transition hover:border-[#c9a84c]/45"
                 style={{ animationDelay: `${idx * 70}ms` }}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f0d98c]">
-                    {ev.month} · {ev.format}
+                    {ev.month}
+                    {ev.format ? `, ${ev.format}` : ""}
                   </span>
                   <span className="rounded-full bg-[#49c991]/15 border border-[#49c991]/35 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[#49c991]">
                     {ev.category}
@@ -249,7 +267,7 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
         <div className="max-w-2xl mx-auto py-4">
           <div className="text-center mb-8">
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#f0b059]">
-              Your {data.year} DNA
+              Our {data.year} Focus
             </p>
             <h2 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight text-white">
               Learn · Earn · Lead
@@ -319,10 +337,6 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
               </span>
             )}
           </button>
-
-          <p className="mt-6 text-xs font-medium tracking-wide text-[#c9a84c]">
-            {data.nextYearTeaser}
-          </p>
         </div>
       ),
     },
@@ -340,11 +354,11 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
               Ready for {data.year + 1}?
             </p>
             <h2 className="mt-2 text-2xl sm:text-3xl font-black text-white leading-tight">
-              Share your wave &amp; keep building.
+              Share your recap and keep going.
             </h2>
             <p className="mt-3 text-sm text-[#b8b0a8] leading-relaxed">
-              Tilt the card, save the Story PNG, and dive into what&apos;s live
-              heading into {data.year + 1}.
+              Tilt the card, save the Story PNG, and check out what is live on
+              NextWave.
             </p>
 
             <div className="mt-6 flex flex-wrap justify-center lg:justify-start gap-2.5">
@@ -379,6 +393,10 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
                 <GraduationCap className="h-3.5 w-3.5 text-[#c9a84c]" /> About
               </Link>
             </div>
+
+            <p className="mt-7 text-sm font-semibold text-[#f0d98c]">
+              {data.nextYearTeaser}
+            </p>
           </div>
         </div>
       ),
@@ -392,12 +410,12 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
         <GiftBoxReveal
           eyebrow="NextWave Global · Year in Review"
           title={`Your ${data.year} Unwrapped`}
-          subtitle="Six rooms, thousands of sparks, one unforgettable wave. Tap three times to crack open the vault."
+          subtitle="Four events and a full year of showing up. Tap the box three times to open your recap."
           accentHex="#f0d98c"
           glowRgba="rgba(201, 168, 76, 0.34)"
           tagLabel={String(data.year)}
           soundEnabled={soundEnabled}
-          onToggleSound={() => setSoundEnabled((v) => !v)}
+          onToggleSound={toggleSound}
           onTriggerBurst={(p) => fxRef.current?.burst("confetti", 0.5, 0.48, p)}
           onOpened={() => setOpened(true)}
         />
@@ -410,7 +428,7 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
           backHref="/"
           backLabel="Home"
           soundEnabled={soundEnabled}
-          onToggleSound={() => setSoundEnabled((v) => !v)}
+          onToggleSound={toggleSound}
           onReplayBox={() => {
             setActiveIndex(0);
             setOpened(false);
