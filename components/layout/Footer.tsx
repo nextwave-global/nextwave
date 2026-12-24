@@ -47,7 +47,7 @@ export default function Footer() {
                 className="h-10 w-10"
               />
               <span className="text-xl font-bold tracking-tight">
-                Nextwave <span className="text-[#c9a84c]">Global</span>
+                NextWave <span className="text-[#c9a84c]">Global</span>
               </span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-[#aaa39a]">
@@ -110,7 +110,7 @@ export default function Footer() {
 
         <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-[#77716a]">
-            © {new Date().getFullYear()} Nextwave Global. All rights reserved.
+            © {new Date().getFullYear()} NextWave Global. All rights reserved.
           </p>
           <div className="flex items-center justify-between gap-4 sm:justify-end">
             <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#77716a]">
