@@ -51,7 +51,7 @@ function createFlake(width: number, height: number, randomY: boolean): Flake {
         ? 0.28 + Math.random() * 0.34
         : kind === "gold"
           ? 0.4 + Math.random() * 0.45
-          : 0.24 + Math.random() * 0.48,
+          : 0.18 + Math.random() * 0.34,
     rotation: Math.random() * Math.PI * 2,
     spin: (Math.random() - 0.5) * 0.018,
     kind,
