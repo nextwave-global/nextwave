@@ -251,7 +251,7 @@ export function AdminUnwrappedClient() {
       content: (
         <div className="text-center py-2">
           <p className="text-xs font-bold uppercase tracking-[0.26em] text-[#c9a84c]">
-            The Six Behind NextWave
+            The Seven Behind NextWave
           </p>
           <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">
             Tap a name to jump right to their tribute
@@ -610,7 +610,7 @@ export function AdminUnwrappedClient() {
           subtitle={
             focusAdmin
               ? focusAdmin.openingWhisper
-              : "Samson, Paul, Kenny, Abigail, George, and Olamide. Tap the box three times to open your tribute."
+              : "Samson, Paul, Kenny, Abigail, George, Olamide, and Joan. Tap the box three times to open your tribute."
           }
           accentHex={boxAccent}
           glowRgba={boxGlow}

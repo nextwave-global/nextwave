@@ -52,7 +52,8 @@ export type AdminSlug =
   | "kenny"
   | "queen-abigail"
   | "george"
-  | "olamide";
+  | "olamide"
+  | "joan";
 
 export interface AdminHonoree {
   slug: AdminSlug;
@@ -388,6 +389,38 @@ export const ADMIN_TEAM_2026: AdminHonoree[] = [
       "Quietly making things smoother for everyone.",
     ],
   },
+  {
+    slug: "joan",
+    name: "Adeyemo Joan",
+    displayTitle: "Core Admin Team",
+    monogram: "AJ",
+    archetype: "The Resilience",
+    crownLabel: "Community Champion, 2026",
+    accentHex: "#5eead4",
+    accentSoft: "rgba(94, 234, 212, 0.14)",
+    glowRgba: "rgba(94, 234, 212, 0.24)",
+    openingWhisper:
+      "Showing up when it is easy is nice. Showing up through the challenges is what people remember.",
+    blushHeadline:
+      "A huge helping hand in the community - especially the fitness walk.",
+    loveNote:
+      "Adeyemo Joan brought real heart and grit to NextWave Global this year. Whether lending a hand in the community or stepping up for the fitness walk, she still managed to show up despite the challenges.",
+    signatureStat: {
+      value: "WALK",
+      label: "Showed up for the fitness walk",
+    },
+    contributions: [
+      "Lent a huge helping hand across the community throughout 2026",
+      "Played a standout role in supporting the fitness walk",
+      "Still managed to show up and contribute despite the challenges",
+    ],
+    superpowers: ["Fitness Walk Hero", "Huge Helping Hand", "Quiet Resilience"],
+    blushToasts: [
+      "Still showed up despite the challenges. Respect.",
+      "The fitness walk wouldn't have been the same without you.",
+      "Huge helping hand energy all year long.",
+    ],
+  },
 ];
 
 const ADMIN_ALIASES: Record<string, AdminSlug> = {
@@ -407,6 +440,9 @@ const ADMIN_ALIASES: Record<string, AdminSlug> = {
   george: "george",
   "george goodluck": "george",
   olamide: "olamide",
+  joan: "joan",
+  "adeyemo joan": "joan",
+  adeyemo: "joan",
 };
 
 export function findAdminBySlug(slug: string | null): AdminHonoree | null {
