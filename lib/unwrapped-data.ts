@@ -81,7 +81,7 @@ export const PUBLIC_UNWRAPPED_2026: PublicUnwrappedData = {
   year: 2026,
   tagline: "Four events. Academy and Library built. One solid year.",
   heroSubline:
-    "From March to December, we hosted four events, built the NextWave Academy, built the digital Library, and kept students learning, earning, and leading together.",
+    "From January to December, we hosted four events, built the NextWave Academy, built the digital Library, and kept students learning, earning, and leading together.",
   eventsHosted: 4,
   registrationsLabel: "Growing global community",
   communityHighlights: [
@@ -118,10 +118,10 @@ export const PUBLIC_UNWRAPPED_2026: PublicUnwrappedData = {
     },
   ],
   peakMoment: {
-    month: "March to December 2026",
+    month: "January to December 2026",
     title: "Four sessions and two major builds",
     caption:
-      "Starting in March with Starting Tech with Limited Resources and wrapping up in December with Survive and Thrive, while building both the NextWave Academy and the digital Library along the way.",
+      "A full year of showing up—from Starting Tech with Limited Resources in March to Survive and Thrive in December, while building both the NextWave Academy and the digital Library along the way.",
   },
   pillarSplit: [
     {
@@ -406,8 +406,6 @@ const ADMIN_ALIASES: Record<string, AdminSlug> = {
   abigail: "queen-abigail",
   george: "george",
   "george goodluck": "george",
-  "fabunmi george": "george",
-  fabunmi: "george",
   olamide: "olamide",
 };
 
