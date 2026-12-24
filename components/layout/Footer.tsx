@@ -4,6 +4,7 @@ import { SocialIcon } from "react-social-icons";
 import { ArrowUp, Lock, Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { FooterHolidayLine } from "../holiday/FooterHolidayLine";
 import { SITE } from "@/lib/site";
 
 const FOOTER_LINKS = [
@@ -98,7 +99,9 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <FooterHolidayLine />
+
+        <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-[#77716a]">
             © {new Date().getFullYear()} Nextwave Global. All rights reserved.
           </p>
