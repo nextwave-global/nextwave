@@ -72,7 +72,7 @@ export const PUBLIC_UNWRAPPED_2026: PublicUnwrappedData = {
   year: 2026,
   tagline: "Four events. One solid year.",
   heroSubline:
-    "From March to December, students showed up to learn, earn, and lead together.",
+    "From January to December, students showed up to learn, earn, and lead together.",
   eventsHosted: 4,
   registrationsLabel: "Growing global community",
   communityHighlights: [
@@ -93,7 +93,7 @@ export const PUBLIC_UNWRAPPED_2026: PublicUnwrappedData = {
     },
   ],
   peakMoment: {
-    month: "March to December 2026",
+    month: "January to December 2026",
     title: "Four sessions, one steady community",
     caption:
       "Starting in March with Starting Tech with Limited Resources and wrapping up in December with Survive and Thrive, every gathering brought people together to grow.",
