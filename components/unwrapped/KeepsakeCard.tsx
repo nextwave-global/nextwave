@@ -103,7 +103,7 @@ export function downloadKeepsakePng(card: KeepsakeCardPayload): void {
   ctx.font = "700 28px Inter, system-ui, sans-serif";
   ctx.fillStyle = card.accentHex;
   ctx.textAlign = "center";
-  ctx.fillText(card.eyebrow.toUpperCase(), 540, 210);
+  ctx.fillText(card.eyebrow.toUpperCase(), 540, 210, 800);
 
   // Emblem ring
   ctx.beginPath();
@@ -118,12 +118,12 @@ export function downloadKeepsakePng(card: KeepsakeCardPayload): void {
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(card.monogram, 540, 545);
+  ctx.fillText(card.monogram, 540, 545, 240);
 
   // Badge pill
   ctx.font = "700 24px Inter, system-ui, sans-serif";
   const badgeText = card.badge.toUpperCase();
-  const badgeW = Math.min(720, ctx.measureText(badgeText).width + 64);
+  const badgeW = Math.min(760, ctx.measureText(badgeText).width + 64);
   ctx.fillStyle = `${card.accentHex}24`;
   ctx.strokeStyle = `${card.accentHex}88`;
   ctx.lineWidth = 2;
@@ -132,24 +132,24 @@ export function downloadKeepsakePng(card: KeepsakeCardPayload): void {
   ctx.stroke();
   ctx.fillStyle = card.accentHex;
   ctx.textBaseline = "middle";
-  ctx.fillText(badgeText, 540, 773);
+  ctx.fillText(badgeText, 540, 773, badgeW - 32);
 
   // Title & subtitle
   ctx.textBaseline = "alphabetic";
   ctx.font = "900 84px Inter, system-ui, sans-serif";
   ctx.fillStyle = "#ffffff";
-  ctx.fillText(card.title, 540, 910);
+  ctx.fillText(card.title, 540, 910, 800);
 
   ctx.font = "500 32px Inter, system-ui, sans-serif";
   ctx.fillStyle = "#b8b0a8";
-  ctx.fillText(card.subtitle, 540, 965);
+  ctx.fillText(card.subtitle, 540, 965, 800);
 
   // Blush quote
   ctx.font = "600 40px Inter, system-ui, sans-serif";
   ctx.fillStyle = "#f4efe6";
   const lines = wrapLines(ctx, `“${card.quote}”`, 760);
   lines.slice(0, 4).forEach((line, idx) => {
-    ctx.fillText(line, 540, 1100 + idx * 58);
+    ctx.fillText(line, 540, 1100 + idx * 58, 800);
   });
 
   // Divider
@@ -163,19 +163,19 @@ export function downloadKeepsakePng(card: KeepsakeCardPayload): void {
   // Signature stat
   ctx.font = "900 102px Inter, system-ui, sans-serif";
   ctx.fillStyle = card.accentHex;
-  ctx.fillText(card.statValue, 540, 1525);
+  ctx.fillText(card.statValue, 540, 1525, 800);
 
   ctx.font = "600 28px Inter, system-ui, sans-serif";
   ctx.fillStyle = "#b8b0a8";
-  ctx.fillText(card.statLabel.toUpperCase(), 540, 1575);
+  ctx.fillText(card.statLabel.toUpperCase(), 540, 1575, 800);
 
   // Footer lockup
   ctx.font = "700 26px Inter, system-ui, sans-serif";
   ctx.fillStyle = "#7a7270";
-  ctx.fillText("LEARN · EARN · LEAD", 540, 1710);
+  ctx.fillText("LEARN · EARN · LEAD", 540, 1710, 800);
   ctx.font = "700 30px Inter, system-ui, sans-serif";
   ctx.fillStyle = "#ffffff";
-  ctx.fillText("Nextwave Global · 2026", 540, 1765);
+  ctx.fillText("NextWave Global · 2026", 540, 1765, 800);
 
   const triggerDownload = (url: string, revoke: boolean) => {
     const link = document.createElement("a");
@@ -237,6 +237,7 @@ export function KeepsakeCard({
       <div
         onPointerMove={onMove}
         onPointerLeave={onLeave}
+        onPointerCancel={onLeave}
         className="relative w-full aspect-[4/5] rounded-3xl p-6 flex flex-col justify-between overflow-hidden border bg-[#0f0e0d] shadow-[0_30px_80px_rgba(0,0,0,0.75)] select-none"
         style={{
           borderColor: `${card.accentHex}70`,
