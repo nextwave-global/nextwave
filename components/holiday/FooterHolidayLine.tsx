@@ -25,7 +25,7 @@ export function FooterHolidayLine() {
         <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#c9a84c]/40 to-[#c9a84c]/60" />
       </div>
       <p className="text-xs font-medium tracking-wide text-[#c9a84c]">
-        Merry Christmas &amp; a bright New Year from NextWave Global
+        Merry Christmas &amp; a bright New Year from Nextwave Global
       </p>
     </div>
   );
