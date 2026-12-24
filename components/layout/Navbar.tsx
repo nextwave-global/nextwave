@@ -4,6 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GraduationCap, Menu, X } from "lucide-react";
+import { ChristmasGarland } from "../holiday/ChristmasGaland";
+import { SantaHat } from "../holiday/SantaHat";
+import { useChristmasSeason } from "@/hooks/useHoliday";
 import { SITE } from "@/lib/site";
 
 const NAV_LINKS = [
@@ -25,6 +28,7 @@ function LiveBadge() {
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const isChristmas = useChristmasSeason();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -60,14 +64,17 @@ export default function Navbar() {
             className="flex items-center gap-2 hover:opacity-80 transition"
             onClick={() => setOpen(false)}
           >
-            <Image
-              src="/logo.png"
-              alt=""
-              width={40}
-              height={40}
-              className="w-9 h-9 md:w-10 md:h-10"
-              priority
-            />
+            <span className="relative inline-flex shrink-0">
+              <Image
+                src="/logo.png"
+                alt=""
+                width={40}
+                height={40}
+                className="w-9 h-9 md:w-10 md:h-10"
+                priority
+              />
+              {isChristmas && <SantaHat />}
+            </span>
             <span className="text-lg md:text-xl font-bold tracking-tighter text-white">
               Nextwave{" "}
               <span className="text-[#c9a84c] font-medium">Global</span>
@@ -105,6 +112,8 @@ export default function Navbar() {
             {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
+
+        {isChristmas && !open && <ChristmasGarland />}
       </nav>
 
       {open && (
