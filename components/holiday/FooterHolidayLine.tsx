@@ -1,5 +1,6 @@
 "use client";
 
+import { TreePine } from "lucide-react";
 import { useChristmasSeason } from "@/hooks/useHoliday";
 
 export function FooterHolidayLine() {
@@ -13,15 +14,9 @@ export function FooterHolidayLine() {
         aria-hidden="true"
       >
         <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#c9a84c]/40 to-[#c9a84c]/60" />
-        <svg
-          width={14}
-          height={14}
-          viewBox="0 0 24 24"
-          className="text-[#f0d98c] shrink-0 nw-twinkle"
-          fill="currentColor"
-        >
-          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z" />
-        </svg>
+        <span className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#c9a84c]/30 bg-[#1e4d3a]/25 p-1.5">
+          <TreePine className="h-4 w-4 text-[#40a878]" strokeWidth={1.75} />
+        </span>
         <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#c9a84c]/40 to-[#c9a84c]/60" />
       </div>
       <p className="text-xs font-medium tracking-wide text-[#c9a84c]">
