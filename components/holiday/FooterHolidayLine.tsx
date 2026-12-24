@@ -14,8 +14,8 @@ export function FooterHolidayLine() {
         aria-hidden="true"
       >
         <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#c9a84c]/40 to-[#c9a84c]/60" />
-        <span className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#c9a84c]/30 bg-[#1e4d3a]/25 p-1.5">
-          <TreePine className="h-4 w-4 text-[#40a878]" strokeWidth={1.75} />
+        <span className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#c9a84c]/35 bg-[#c9a84c]/10 p-1.5">
+          <TreePine className="h-4 w-4 text-[#c9a84c]" strokeWidth={1.75} />
         </span>
         <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#c9a84c]/40 to-[#c9a84c]/60" />
       </div>
