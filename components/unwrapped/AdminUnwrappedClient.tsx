@@ -7,8 +7,18 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { Award, Check, Copy, Crown, Heart, Sparkles, X } from "lucide-react";
+import {
+  Award,
+  Check,
+  Copy,
+  Crown,
+  Gift,
+  Heart,
+  PartyPopper,
+  X,
+} from "lucide-react";
 import {
   ADMIN_TEAM_2026,
   findAdminBySlug,
@@ -355,7 +365,7 @@ export function AdminUnwrappedClient() {
                     color: admin.accentHex,
                   }}
                 >
-                  <Sparkles className="h-3 w-3" />
+                  <Gift className="h-3 w-3" />
                   {admin.archetype}
                 </span>
               </div>
@@ -465,64 +475,96 @@ export function AdminUnwrappedClient() {
       content: (
         <div className="text-center max-w-3xl mx-auto py-3">
           <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.26em] text-[#f0d98c]">
-            <Sparkles className="h-3.5 w-3.5" />
+            <Image
+              src="/logo.png"
+              alt="NextWave Global"
+              width={16}
+              height={16}
+              className="h-4 w-4 rounded-sm object-contain"
+            />
             Take A Bow
           </p>
           <h2 className="mt-2 text-3xl sm:text-5xl font-black tracking-tight text-white">
             Thank you for building this together.
           </h2>
           <p className="mt-3 text-sm text-[#b8b0a8] max-w-xl mx-auto">
-            Copy any personal link below so each admin opens a gift box
-            addressed directly to them.
+            Send each admin their own wrapped gift link—when they open it, the
+            box is addressed directly to them.
           </p>
 
-          <div className="mt-7 grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-left">
+          <div className="mt-7 grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-left">
             {ADMIN_TEAM_2026.map((admin) => {
               const isCopied = copiedSlug === admin.slug;
               return (
                 <div
                   key={admin.slug}
-                  className="rounded-2xl border bg-[#131210]/90 p-4 flex items-center justify-between gap-3"
-                  style={{ borderColor: `${admin.accentHex}40` }}
+                  className="group relative rounded-2xl border bg-[#131210]/95 p-4 flex flex-col gap-3 transition hover:-translate-y-0.5"
+                  style={{
+                    borderColor: `${admin.accentHex}44`,
+                    boxShadow: `0 12px 30px -18px ${admin.glowRgba}`,
+                  }}
                 >
-                  <div className="min-w-0">
-                    <p className="text-sm font-black text-white truncate flex items-center gap-1.5">
-                      {admin.name}
-                      {admin.isRoyal && (
-                        <Crown
-                          className="h-3.5 w-3.5 shrink-0"
-                          style={{ color: admin.accentHex }}
-                        />
-                      )}
-                    </p>
-                    <p
-                      className="text-[10px] font-bold uppercase tracking-[0.14em] truncate"
-                      style={{ color: admin.accentHex }}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className="h-10 w-10 shrink-0 rounded-full border flex items-center justify-center text-xs font-black text-white"
+                      style={{
+                        borderColor: admin.accentHex,
+                        backgroundColor: admin.accentSoft,
+                      }}
                     >
-                      ?for={admin.slug}
-                    </p>
+                      {admin.monogram}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-black text-white truncate flex items-center gap-1.5">
+                        {admin.name}
+                        {admin.isRoyal && (
+                          <Crown
+                            className="h-3.5 w-3.5 shrink-0"
+                            style={{ color: admin.accentHex }}
+                          />
+                        )}
+                      </p>
+                      <p className="text-[11px] text-[#9b938a] truncate">
+                        {admin.displayTitle}
+                      </p>
+                    </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => void copyPersonalLink(admin.slug)}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition hover:scale-105"
-                    aria-label={`Copy ${admin.name}'s personal gift link`}
-                    title={`Copy ${admin.name}'s link`}
-                    style={{
-                      borderColor: `${admin.accentHex}66`,
-                      backgroundColor: isCopied
-                        ? admin.accentHex
-                        : "transparent",
-                      color: isCopied ? "#090909" : admin.accentHex,
-                    }}
-                  >
-                    {isCopied ? (
-                      <Check className="h-3.5 w-3.5" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
-                    )}
-                  </button>
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
+                    <span
+                      className="inline-flex items-center gap-1.5 text-[11px] font-medium truncate"
+                      style={{ color: `${admin.accentHex}cc` }}
+                    >
+                      <Gift className="h-3 w-3 shrink-0" />
+                      Gift for {admin.name.split(" ")[0]}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => void copyPersonalLink(admin.slug)}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition hover:scale-105 active:scale-95"
+                      aria-label={`Copy ${admin.name}'s personal gift link`}
+                      style={{
+                        borderColor: `${admin.accentHex}66`,
+                        backgroundColor: isCopied
+                          ? admin.accentHex
+                          : `${admin.accentHex}14`,
+                        color: isCopied ? "#090909" : admin.accentHex,
+                      }}
+                    >
+                      {isCopied ? (
+                        <>
+                          <Check className="h-3 w-3" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" />
+                          Copy link
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               );
             })}
@@ -537,7 +579,7 @@ export function AdminUnwrappedClient() {
             }}
             className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#c9a84c] hover:bg-[#a8873a] px-7 py-3.5 text-sm font-bold text-[#090909] transition hover:scale-105 active:scale-95"
           >
-            <Sparkles className="h-4 w-4" />
+            <PartyPopper className="h-4 w-4" />
             Pop confetti for the whole team
           </button>
 
