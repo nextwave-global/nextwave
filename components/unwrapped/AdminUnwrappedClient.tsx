@@ -227,7 +227,7 @@ export function AdminUnwrappedClient() {
           <p className="mt-5 text-sm sm:text-base text-[#c6beb3] leading-relaxed max-w-xl mx-auto">
             {focusAdmin
               ? focusAdmin.openingWhisper
-              : "Celebrating the amazing people who have contributed to building NextWave Global. People see the flyers and live events, so this is for the team behind them."}
+              : "Celebrating the amazing administrators who have contributed to building NextWave Global. People see the flyers and live events, so this is for the team behind them."}
           </p>
         </div>
       ),
@@ -360,7 +360,7 @@ export function AdminUnwrappedClient() {
                 </span>
               </div>
 
-              {/* Whisper + Headline */}
+              {/* Whisper and headline */}
               <div>
                 <p className="text-xs italic text-[#9b938a] mb-2">
                   &ldquo;{admin.openingWhisper}&rdquo;
@@ -373,7 +373,7 @@ export function AdminUnwrappedClient() {
                 </p>
               </div>
 
-              {/* Impact bullets + Signature stat */}
+              {/* Impact bullets and signature stat */}
               <div className="grid md:grid-cols-[1fr_auto] gap-4 items-stretch">
                 <ul className="space-y-2">
                   {admin.contributions.map((line) => (
@@ -421,7 +421,7 @@ export function AdminUnwrappedClient() {
                 ))}
               </div>
 
-              {/* Interactive flowers + holographic keepsake buttons */}
+              {/* Interactive flowers and keepsake buttons */}
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <button
                   type="button"
@@ -456,7 +456,7 @@ export function AdminUnwrappedClient() {
         ),
       };
     }),
-    // Finale: Group Toast + Personal Link Sender
+    // Finale: Group Toast and Personal Link Sender
     {
       id: "finale",
       durationMs: 18000,

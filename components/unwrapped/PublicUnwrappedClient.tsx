@@ -9,6 +9,7 @@ import {
   Check,
   GraduationCap,
   Heart,
+  Layers,
   Share2,
   Sparkles,
   Trophy,
@@ -59,10 +60,14 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [cheers, setCheers] = useState(0);
   const [copied, setCopied] = useState(false);
+  const copiedTimerRef = useRef<number | null>(null);
   const fxRef = useRef<CelebrationHandle>(null);
 
   useEffect(() => {
     return () => {
+      if (copiedTimerRef.current !== null) {
+        window.clearTimeout(copiedTimerRef.current);
+      }
       disposeBackgroundMusic();
     };
   }, []);
@@ -78,10 +83,10 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
     monogram: "NW",
     title: `${data.year} Wrapped`,
     subtitle: "Learn · Earn · Lead",
-    badge: `${data.eventsHosted} Events Hosted`,
+    badge: `${data.eventsHosted} Events · Academy & Library`,
     quote: data.tagline,
     statValue: String(data.eventsHosted),
-    statLabel: `Events hosted in ${data.year}`,
+    statLabel: `Events hosted, plus 2 builds`,
     accentHex: "#f0d98c",
     glowRgba: "rgba(201, 168, 76, 0.28)",
     fileName: `nextwave-global-${data.year}-unwrapped`,
@@ -101,7 +106,7 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
 
   const handleShare = async () => {
     const url = typeof window !== "undefined" ? window.location.href : "";
-    const shareText = `NextWave Global ${data.year} Unwrapped: ${data.eventsHosted} events across ${data.year}, built for students learning, earning, and leading.`;
+    const shareText = `NextWave Global ${data.year} Unwrapped: ${data.eventsHosted} events hosted, plus the NextWave Academy and Library built.`;
     if (
       typeof navigator !== "undefined" &&
       typeof navigator.share === "function"
@@ -120,7 +125,10 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
+      if (copiedTimerRef.current !== null) {
+        window.clearTimeout(copiedTimerRef.current);
+      }
+      copiedTimerRef.current = window.setTimeout(() => setCopied(false), 2200);
     } catch {
       // Ignore clipboard failures
     }
@@ -232,6 +240,55 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
                 </p>
               </div>
             ))}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "built",
+      durationMs: 10000,
+      accentHex: "#7db4ff",
+      glowRgba: "rgba(125, 180, 255, 0.22)",
+      content: (
+        <div className="py-4 max-w-3xl mx-auto">
+          <div className="text-center mb-8">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.24em] text-[#7db4ff]">
+              <Layers className="h-3.5 w-3.5" />
+              What We Built in {data.year}
+            </p>
+            <h2 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">
+              Academy built. Library built.
+            </h2>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            {data.builds.map((item) => {
+              const Icon = item.id === "academy" ? GraduationCap : BookOpen;
+              return (
+                <div
+                  key={item.id}
+                  className="rounded-3xl border border-[#7db4ff]/30 bg-[#121316]/90 p-6 flex flex-col gap-3 shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="h-12 w-12 rounded-2xl border border-[#7db4ff]/45 bg-[#7db4ff]/15 flex items-center justify-center">
+                      <Icon className="h-6 w-6 text-[#7db4ff]" />
+                    </div>
+                    <span className="rounded-full border border-[#7db4ff]/40 bg-[#7db4ff]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#7db4ff]">
+                      {item.status}
+                    </span>
+                  </div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f0d98c] mt-1">
+                    {item.label}
+                  </p>
+                  <h3 className="text-xl sm:text-2xl font-black text-white leading-tight">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#b8b0a8] leading-relaxed">
+                    {item.note}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
       ),
@@ -410,7 +467,7 @@ export function PublicUnwrappedClient({ data }: { data: PublicUnwrappedData }) {
         <GiftBoxReveal
           eyebrow="NextWave Global · Year in Review"
           title={`Your ${data.year} Unwrapped`}
-          subtitle="Four events and a full year of showing up. Tap the box three times to open your recap."
+          subtitle="Four events, the Academy and Library built, and a full year of showing up. Tap the box three times to open your recap."
           accentHex="#f0d98c"
           glowRgba="rgba(201, 168, 76, 0.34)"
           tagLabel={String(data.year)}

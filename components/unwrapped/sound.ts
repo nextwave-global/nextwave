@@ -1,6 +1,5 @@
 export const UNWRAPPED_MUSIC_URL = "/audio/unwrapped.mp3";
 
-
 const TARGET_VOLUME = 0.28;
 const SYNTH_CHORD_INTERVAL_MS = 4200;
 
@@ -166,9 +165,10 @@ function ensureAudioElement(): HTMLAudioElement | null {
     el.preload = "none";
     el.volume = 0;
     el.addEventListener("error", () => {
+      if (!musicDesired || bgAudio !== el) return;
       useSynthFallback = true;
       clearFadeTimer();
-      if (musicDesired && musicEnabled && !document.hidden) {
+      if (musicEnabled && !document.hidden) {
         startSynthBed();
       }
     });
@@ -250,10 +250,11 @@ export function disposeBackgroundMusic(): void {
   stopSynthBed();
   unbindVisibility();
   if (bgAudio) {
-    bgAudio.pause();
-    bgAudio.src = "";
-    bgAudio.load();
+    const el = bgAudio;
     bgAudio = null;
+    el.pause();
+    el.src = "";
+    el.load();
   }
   useSynthFallback = false;
 }

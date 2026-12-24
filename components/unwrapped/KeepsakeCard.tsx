@@ -79,7 +79,7 @@ export function downloadKeepsakePng(card: KeepsakeCardPayload): void {
   ctx.fillStyle = aura;
   ctx.fillRect(0, 0, 1080, 1920);
 
-  // Outer & inner hairline frames
+  // Outer and inner hairline frames
   ctx.strokeStyle = `${card.accentHex}88`;
   ctx.lineWidth = 3;
   drawRoundedRect(ctx, 72, 72, 936, 1776, 48);
@@ -134,7 +134,7 @@ export function downloadKeepsakePng(card: KeepsakeCardPayload): void {
   ctx.textBaseline = "middle";
   ctx.fillText(badgeText, 540, 773, badgeW - 32);
 
-  // Title & subtitle
+  // Title and subtitle
   ctx.textBaseline = "alphabetic";
   ctx.font = "900 84px Inter, system-ui, sans-serif";
   ctx.fillStyle = "#ffffff";
@@ -144,7 +144,7 @@ export function downloadKeepsakePng(card: KeepsakeCardPayload): void {
   ctx.fillStyle = "#b8b0a8";
   ctx.fillText(card.subtitle, 540, 965, 800);
 
-  // Blush quote
+  // Quote
   ctx.font = "600 40px Inter, system-ui, sans-serif";
   ctx.fillStyle = "#f4efe6";
   const lines = wrapLines(ctx, `“${card.quote}”`, 760);
@@ -294,7 +294,7 @@ export function KeepsakeCard({
           )}
         </div>
 
-        {/* Center crest & identity */}
+        {/* Center crest and identity */}
         <div className="relative z-10 flex flex-col items-center text-center my-2">
           <div
             className="h-16 w-16 rounded-full border-2 flex items-center justify-center mb-3 bg-black/50 shadow-lg"

@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { AdminUnwrappedClient } from "@/components/unwrapped/AdminUnwrappedClient";
 
 export const metadata: Metadata = {
-  title: "Admin Circle · 2026 Unwrapped | Nextwave Global",
+  title: "The People Behind the Progress · 2026 Unwrapped | NextWave Global",
+  description:
+    "Celebrating the amazing administrators who have contributed to building NextWave Global.",
   robots: { index: false, follow: false },
 };
 

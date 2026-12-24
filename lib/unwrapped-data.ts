@@ -8,6 +8,14 @@ export interface UnwrappedEvent {
   attendees?: number;
 }
 
+export interface UnwrappedBuild {
+  id: "academy" | "library";
+  label: string;
+  title: string;
+  status: string;
+  note: string;
+}
+
 export interface UnwrappedMilestone {
   label: string;
   value: string;
@@ -21,6 +29,7 @@ export interface PublicUnwrappedData {
   eventsHosted: number;
   registrationsLabel: string;
   communityHighlights: UnwrappedMilestone[];
+  builds: UnwrappedBuild[];
   peakMoment: {
     month: string;
     title: string;
@@ -70,21 +79,21 @@ export interface AdminHonoree {
 
 export const PUBLIC_UNWRAPPED_2026: PublicUnwrappedData = {
   year: 2026,
-  tagline: "Four events. One solid year.",
+  tagline: "Four events. Academy and Library built. One solid year.",
   heroSubline:
-    "From January to December, students showed up to learn, earn, and lead together.",
+    "From March to December, we hosted four events, built the NextWave Academy, built the digital Library, and kept students learning, earning, and leading together.",
   eventsHosted: 4,
   registrationsLabel: "Growing global community",
   communityHighlights: [
     {
-      label: "Free Library",
-      value: "Always Open",
-      note: "Resources put together to stay practical beyond the classroom.",
+      label: "Academy Built",
+      value: "LIVE",
+      note: "NextWave Academy built to help students learn practical, hands-on skills.",
     },
     {
-      label: "Skills Academy",
-      value: "LIVE",
-      note: "Helping students build real, hands-on skills.",
+      label: "Library Built",
+      value: "Open",
+      note: "A free digital library built to keep useful resources easy to reach beyond the classroom.",
     },
     {
       label: "Certificates",
@@ -92,11 +101,27 @@ export const PUBLIC_UNWRAPPED_2026: PublicUnwrappedData = {
       note: "Milestones recognized without paywalls.",
     },
   ],
+  builds: [
+    {
+      id: "academy",
+      label: "Academy Built",
+      title: "NextWave Academy",
+      status: "Built in 2026",
+      note: "Our own learning platform built this year for structured courses and real, practical skills.",
+    },
+    {
+      id: "library",
+      label: "Library Built",
+      title: "NextWave Library",
+      status: "Built in 2026",
+      note: "A dedicated digital library built this year so students can find curated resources anytime for free.",
+    },
+  ],
   peakMoment: {
-    month: "January to December 2026",
-    title: "Four sessions, one steady community",
+    month: "March to December 2026",
+    title: "Four sessions and two major builds",
     caption:
-      "Starting in March with Starting Tech with Limited Resources and wrapping up in December with Survive and Thrive, every gathering brought people together to grow.",
+      "Starting in March with Starting Tech with Limited Resources and wrapping up in December with Survive and Thrive, while building both the NextWave Academy and the digital Library along the way.",
   },
   pillarSplit: [
     {
@@ -153,7 +178,7 @@ export const PUBLIC_UNWRAPPED_2026: PublicUnwrappedData = {
     },
   ],
   closingMessage:
-    "If you registered, joined a session, invited a friend, or shared a resource, thank you for being part of 2026.",
+    "If you registered, joined a session, explored the Academy or Library, invited a friend, or shared a resource, thank you for being part of 2026.",
   nextYearTeaser: "That's all for now, see you next year.",
 };
 
@@ -297,9 +322,9 @@ export const ADMIN_TEAM_2026: AdminHonoree[] = [
   },
   {
     slug: "george",
-    name: "Fabunmi George",
+    name: "George Goodluck",
     displayTitle: "Technical Head",
-    monogram: "FG",
+    monogram: "GG",
     archetype: "The Architect",
     crownLabel: "Technical Head, 2026",
     accentHex: "#f0b059",
@@ -380,8 +405,8 @@ const ADMIN_ALIASES: Record<string, AdminSlug> = {
   "queen abigail": "queen-abigail",
   abigail: "queen-abigail",
   george: "george",
-  "fabunmi george": "george",
   "george goodluck": "george",
+  "fabunmi george": "george",
   fabunmi: "george",
   olamide: "olamide",
 };
