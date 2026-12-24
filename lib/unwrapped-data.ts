@@ -39,11 +39,11 @@ export interface PublicUnwrappedData {
 
 export type AdminSlug =
   | "samson"
-  | "kenny"
-  | "olamide"
-  | "joan"
   | "paul"
-  | "queen-abigail";
+  | "kenny"
+  | "queen-abigail"
+  | "george"
+  | "olamide";
 
 export interface AdminHonoree {
   slug: AdminSlug;
@@ -70,7 +70,7 @@ export interface AdminHonoree {
 
 /**
  * TODO: Replace the 6 sample event entries and numbers below with your exact
- * 2026 Nextwave Global records (or pass live rows from `lib/events-server.ts`
+ * 2026 NextWave Global records (or pass live rows from `lib/events-server.ts`
  * into `<PublicUnwrappedClient data={...} />`).
  */
 export const PUBLIC_UNWRAPPED_2026: PublicUnwrappedData = {
@@ -99,7 +99,7 @@ export const PUBLIC_UNWRAPPED_2026: PublicUnwrappedData = {
   ],
   peakMoment: {
     month: "2026 Highlight",
-    title: "The moment Nextwave stopped feeling small",
+    title: "The moment NextWave stopped feeling small",
     caption:
       "TODO: Swap this with your single loudest event, turnout record, or Academy launch milestone of 2026.",
   },
@@ -179,81 +179,178 @@ export const PUBLIC_UNWRAPPED_2026: PublicUnwrappedData = {
   nextYearTeaser: "2027 is already warming up. Bigger rooms. Deeper impact.",
 };
 
-/**
- * TODO: Personalize each honoree's `contributions`, `signatureStat`, and
- * `loveNote` with their real 2026 wins before sending out the private links.
- */
 export const ADMIN_TEAM_2026: AdminHonoree[] = [
   {
     slug: "samson",
-    name: "Samson",
+    name: "Akinwole Samson",
     displayTitle: "Chief Executive Officer",
-    monogram: "S",
+    monogram: "AS",
     isRoyal: true,
-    archetype: "The North Star",
-    crownLabel: "Founder's Crest · 2026",
+    archetype: "The Brain Behind It",
+    crownLabel: "CEO & Visionary · 2026",
     accentHex: "#f0d98c",
     accentSoft: "rgba(240, 217, 140, 0.14)",
     glowRgba: "rgba(240, 217, 140, 0.28)",
     openingWhisper:
-      "The vision started with a spark—and you refused to let it dim.",
+      "Every wave starts with a dedicated heart and a clear mind behind it.",
     blushHeadline:
-      "You turned a bold dream into a room people actually belong in.",
+      "You are the brain behind NextWave—and the heart holding it together.",
     loveNote:
-      "Every big push this year carried your fingerprint. When things got loud, uncertain, or ambitious, you held the standard high and kept everyone believing the wave was worth riding. Thank you for leading with both courage and heart.",
+      "Dedicated, loving, and relentlessly committed to the mission—Akinwole Samson is the CEO and brain behind NextWave Global. Through every plan, push, and milestone, your leadership and care set the tone for the entire team.",
     signatureStat: {
       value: "CEO",
-      label: "Steering every wave in 2026",
+      label: "Brain & heart behind NextWave",
     },
     contributions: [
-      "TODO: Key executive decision or partnership Samson unlocked in 2026",
-      "TODO: Flagship event, Academy push, or vision milestone he drove",
-      "TODO: How he rallied and backed the team behind the scenes",
+      "Guides the vision and direction as the brain behind NextWave Global",
+      "Leads with genuine dedication and care for both the team and students",
+      "Keeps the mission steady and worth building toward all year",
     ],
-    superpowers: [
-      "Big-Picture Clarity",
-      "Fearless Momentum",
-      "Heart-First Leadership",
-    ],
+    superpowers: ["Visionary Mind", "Dedicated Leadership", "Loving Heart"],
     blushToasts: [
-      "Heavy is the crown, effortless is the grace.",
-      "Chief Energy Officer confirmed.",
-      "The room always locks in when Samson speaks.",
+      "Heavy is the crown, effortless is the care.",
+      "CEO energy with real heart behind it.",
+      "The wave exists because you kept steering it.",
+    ],
+  },
+  {
+    slug: "paul",
+    name: "Adewole Paul",
+    displayTitle: "Head of Community",
+    monogram: "AP",
+    archetype: "The Community Voice",
+    crownLabel: "Head of Community · 2026",
+    accentHex: "#49c991",
+    accentSoft: "rgba(73, 201, 145, 0.14)",
+    glowRgba: "rgba(73, 201, 145, 0.24)",
+    openingWhisper: "The timeline never goes quiet when Paul is on duty.",
+    blushHeadline:
+      "You kept the channel active, connected, and growing post after post.",
+    loveNote:
+      "Responsible for driving community engagement, keeping members connected and consistently growing our channel followers. His efforts have helped strengthen our community and keep the NextWave spirit alive.",
+    signatureStat: {
+      value: "LIVE",
+      label: "Keeping the community connected",
+    },
+    contributions: [
+      "Drives daily community engagement and keeps members connected",
+      "Shows up consistently with post after post to maintain momentum",
+      "Grows channel followers and keeps the NextWave spirit alive",
+    ],
+    superpowers: ["Consistent Posting", "Community Glue", "Channel Growth"],
+    blushToasts: [
+      "Paul probably already has the next post drafted.",
+      "Keeping the NextWave spirit loud all year.",
+      "Certified backbone of the community feed.",
     ],
   },
   {
     slug: "kenny",
-    name: "Kenny",
-    displayTitle: "Core Admin Team",
-    monogram: "K",
-    archetype: "The Quiet Powerhouse",
-    crownLabel: "Impact Laureate · 2026",
+    name: "Agbaje Kehinde",
+    displayTitle: "Head of Administration",
+    monogram: "AK",
+    archetype: "The Coordinator",
+    crownLabel: "Head of Administration · 2026",
     accentHex: "#7db4ff",
     accentSoft: "rgba(125, 180, 255, 0.14)",
     glowRgba: "rgba(125, 180, 255, 0.24)",
     openingWhisper:
-      "Not everyone sees the scaffolding—everyone feels how solid it is.",
-    blushHeadline: "You made hard things look calmly handled all year long.",
+      "Nobody misses a meeting when Kenny has your DM on speed dial.",
+    blushHeadline:
+      "You kept the team organised, accountable, and politely reminded in their DMs.",
     loveNote:
-      "Some people chase applause; others make sure the whole ship actually sails. Kenny, your reliability turned chaos into rhythm more times than anyone even noticed—and the team breathes easier simply knowing you're on it.",
+      "The person helping to keep the administrative team organised and accountable. From keeping fellow admins in check to consistently reaching out and following up, he has played an important role in maintaining internal coordination.",
     signatureStat: {
-      value: "100%",
-      label: "Dependable energy (TODO: swap stat)",
+      value: "DMs",
+      label: "Meeting notices sent (ask George)",
     },
     contributions: [
-      "TODO: Specific ops, logistics, or event role Kenny owned in 2026",
-      "TODO: Behind-the-scenes crisis saved or process improved",
-      "TODO: Community or team support milestone Kenny delivered",
+      "Sets meetings and keeps the administrative team organised and accountable",
+      "Consistently reaches out and disturbs DMs with meeting notices until everyone replies",
+      "Maintains internal coordination (and reliably tests George Goodluck's patience 😅)",
     ],
     superpowers: [
-      "Zero-Drama Execution",
-      "Unshakable Consistency",
-      "Clutch Timing",
+      "Accountability Engine",
+      "Relentless Follow-Up",
+      "DM Reminder Specialist",
     ],
     blushToasts: [
-      "Okay Kenny, stop carrying the standard so effortlessly.",
-      "Certified pillar of the squad.",
-      "Flowers delivered. Well deserved.",
+      "Checking DMs just in case Kenny scheduled another meeting.",
+      "Official trigger of George Goodluck's deep sigh.",
+      "The team stays coordinated because of you.",
+    ],
+  },
+  {
+    slug: "queen-abigail",
+    name: "Queen Abigail",
+    displayTitle: "Head of Events",
+    monogram: "QA",
+    isRoyal: true,
+    archetype: "The Anchor",
+    crownLabel: "Head of Events · 2026",
+    accentHex: "#c3a3ff",
+    accentSoft: "rgba(195, 163, 255, 0.14)",
+    glowRgba: "rgba(195, 163, 255, 0.26)",
+    openingWhisper:
+      "Every room needs someone who decides the moment, calls the speakers, and holds the mic.",
+    blushHeadline:
+      "You decided what went live, brought the speakers in, and anchored the rooms.",
+    loveNote:
+      "From planning and hosting to moderating events, she has helped bring NextWave programmes to life. Her contribution has been instrumental in creating spaces where students can learn, connect and grow.",
+    signatureStat: {
+      value: "HOST",
+      label: "Anchor of NextWave events",
+    },
+    contributions: [
+      "Decides which events to run and shapes programmes for students",
+      "Reaches out directly to speakers to bring strong voices into every session",
+      "Plans, hosts, moderates, and anchors NextWave events end to end",
+    ],
+    superpowers: [
+      "Speaker Outreach",
+      "Programme Vision",
+      "Natural Event Anchor",
+    ],
+    blushToasts: [
+      "All rise—the anchor has the floor.",
+      "Turning event ideas into rooms worth showing up for.",
+      "Grace, presence, and complete command of the stage.",
+    ],
+  },
+  {
+    slug: "george",
+    name: "Fabunmi George",
+    displayTitle: "Technical Head",
+    monogram: "FG",
+    archetype: "The Architect",
+    crownLabel: "Technical Head · 2026",
+    accentHex: "#f0b059",
+    accentSoft: "rgba(240, 176, 89, 0.14)",
+    glowRgba: "rgba(240, 176, 89, 0.24)",
+    openingWhisper:
+      "Not a social guy, zero small talk, hates meetings—and still builds the entire foundation anyway.",
+    blushHeadline:
+      "You built the entire site and infrastructure—and still showed up to the meetings you dreaded.",
+    loveNote:
+      "The mind behind the technical side of NextWave. He built and manages our website, helping establish and maintain our digital presence as we continue to grow.",
+    signatureStat: {
+      value: "TECH",
+      label: "Site, infra & reluctant meetings",
+    },
+    contributions: [
+      "Built the entire NextWave website and core technical infrastructure",
+      "Manages and maintains the platform powering NextWave's digital presence",
+      "Hates attending meetings with a passion—still attends either way after Kenny's DMs",
+    ],
+    superpowers: [
+      "Ships The Whole Stack",
+      "Zero-Small-Talk Focus",
+      "Attends Meetings Anyway",
+    ],
+    blushToasts: [
+      "Totally not fun to be with, yet somehow indispensable.",
+      "Kenny just sent another meeting notice—deep breath.",
+      "The site runs because George shipped.",
     ],
   },
   {
@@ -261,136 +358,63 @@ export const ADMIN_TEAM_2026: AdminHonoree[] = [
     name: "Olamide",
     displayTitle: "Core Admin Team",
     monogram: "O",
-    archetype: "The Spark Plug",
-    crownLabel: "Momentum Award · 2026",
-    accentHex: "#49c991",
-    accentSoft: "rgba(73, 201, 145, 0.14)",
-    glowRgba: "rgba(73, 201, 145, 0.24)",
-    openingWhisper:
-      "A plan is just text until the right energy brings it alive.",
-    blushHeadline: "You brought the warmth and momentum that kept 2026 moving.",
-    loveNote:
-      "Whenever energy needed a lift or an idea needed someone brave enough to run with it, you were right there. Olamide, thank you for showing up bright, sharp, and relentlessly ready—Nextwave genuinely feels lighter because of you.",
-    signatureStat: {
-      value: "24/7",
-      label: "Momentum & morale (TODO: swap stat)",
-    },
-    contributions: [
-      "TODO: Campaign, outreach, or engagement win Olamide spearheaded",
-      "TODO: Specific event moment or coordination win from 2026",
-      "TODO: Standout initiative that elevated the Nextwave brand",
-    ],
-    superpowers: ["Infectious Energy", "Fast Follow-Through", "People Magnet"],
-    blushToasts: [
-      "Literally impossible not to smile on this slide.",
-      "Olamide turned effort into pure art this year.",
-      "Standing ovation in the group chat.",
-    ],
-  },
-  {
-    slug: "joan",
-    name: "Joan",
-    displayTitle: "Core Admin Team",
-    monogram: "J",
-    archetype: "The Heart & Polish",
-    crownLabel: "Excellence Seal · 2026",
+    archetype: "The Helping Hand",
+    crownLabel: "Community Support · 2026",
     accentHex: "#f0a0b8",
     accentSoft: "rgba(240, 160, 184, 0.14)",
     glowRgba: "rgba(240, 160, 184, 0.24)",
     openingWhisper:
-      "People forget slides—they never forget how cared for they felt.",
+      "Sometimes the biggest lift comes from stepping in quietly with the right word.",
     blushHeadline:
-      "You gave Nextwave the softness, care, and sharp taste it needed.",
+      "Always a helping hand—and ready with steady advice for the community.",
     loveNote:
-      "The tiny details nobody remembers to check? You caught them. The people who needed to feel seen? You made sure they did. Joan, thank you for pouring real thought and excellence into everything that carries your name.",
+      "Whenever the team needs an extra pair of hands or the community needs perspective, Olamide shows up. Thank you for lending dependable support and sharing thoughtful advice directly with members all year long.",
     signatureStat: {
-      value: "10/10",
-      label: "Care & craftsmanship (TODO: swap stat)",
+      value: "GUIDE",
+      label: "Advice & helping hands",
     },
     contributions: [
-      "TODO: Content, design, comms, or student care win Joan led in 2026",
-      "TODO: Specific event detail or attendee experience she elevated",
-      "TODO: The moment her touch transformed a good project into a great one",
+      "Steps in as a reliable helping hand whenever the team or community needs support",
+      "Offers grounded, practical advice directly to community members",
+      "Brings calm, steady backing that makes NextWave feel welcoming",
     ],
-    superpowers: ["Detail Obsession", "Warm Presence", "High Taste"],
+    superpowers: ["Helping Hand", "Thoughtful Advice", "Steady Support"],
     blushToasts: [
-      "Effortlessly iconic, zero notes.",
-      "The detail queen strikes again.",
-      "Okay, pause and smile—we mean every word.",
-    ],
-  },
-  {
-    slug: "paul",
-    name: "Paul",
-    displayTitle: "Core Admin Team",
-    monogram: "P",
-    archetype: "The Backbone",
-    crownLabel: "Builder's Honor · 2026",
-    accentHex: "#f0b059",
-    accentSoft: "rgba(240, 176, 89, 0.14)",
-    glowRgba: "rgba(240, 176, 89, 0.24)",
-    openingWhisper:
-      "Strong foundations don't ask for spotlights—they just hold everything up.",
-    blushHeadline: "When it was time to actually build, you never flinched.",
-    loveNote:
-      "Big seasons expose who talks and who ships. Paul, thank you for being someone the entire team could lean on—calm under pressure, generous with your strength, and committed to finishing strong every single time.",
-    signatureStat: {
-      value: "LOCKED",
-      label: "All year in 2026 (TODO: swap stat)",
-    },
-    contributions: [
-      "TODO: Technical, operational, or coordination win Paul delivered",
-      "TODO: Problem he solved before it ever reached the audience",
-      "TODO: Key project or event deliverable he owned end-to-end",
-    ],
-    superpowers: ["Steady Under Fire", "Problem Solver", "All-In Loyalty"],
-    blushToasts: [
-      "Built different. Confirmed.",
-      "Silent MVP energy right here.",
-      "Salute to a real one.",
-    ],
-  },
-  {
-    slug: "queen-abigail",
-    name: "Queen Abigail",
-    displayTitle: "Core Admin Team",
-    monogram: "QA",
-    isRoyal: true,
-    archetype: "The Reign & Grace",
-    crownLabel: "Royal Crest · 2026",
-    accentHex: "#c3a3ff",
-    accentSoft: "rgba(195, 163, 255, 0.14)",
-    glowRgba: "rgba(195, 163, 255, 0.26)",
-    openingWhisper:
-      "Royalty isn't just a title—it's the standard you bring into every space.",
-    blushHeadline: "You turned poise, brilliance, and warmth into a signature.",
-    loveNote:
-      "Every time you stepped in, the room rose a level. Queen Abigail, thank you for carrying elegance and dedication side by side—guiding, showing up with grace, and reminding all of us what excellence looks like up close.",
-    signatureStat: {
-      value: "ROYAL",
-      label: "Presence all season (TODO: swap stat)",
-    },
-    contributions: [
-      "TODO: Leadership, moderation, or community milestone she led in 2026",
-      "TODO: Key event or initiative she represented and elevated",
-      "TODO: How her poise and care shaped the Nextwave culture",
-    ],
-    superpowers: [
-      "Unmatched Poise",
-      "Gracious Authority",
-      "Elevated Standards",
-    ],
-    blushToasts: [
-      "All rise—the crown fits cleanly.",
-      "Grace, brilliance, and unmatched energy.",
-      "Truly royalty inside and out.",
+      "Ask Olamide—calm advice is on standby.",
+      "Every community needs someone this generous.",
+      "Quietly making things lighter for everyone.",
     ],
   },
 ];
 
+const ADMIN_ALIASES: Record<string, AdminSlug> = {
+  samson: "samson",
+  "akinwole samson": "samson",
+  akinwole: "samson",
+  paul: "paul",
+  "adewole paul": "paul",
+  adewole: "paul",
+  kenny: "kenny",
+  kehinde: "kenny",
+  "agbaje kehinde": "kenny",
+  agbaje: "kenny",
+  "queen-abigail": "queen-abigail",
+  "queen abigail": "queen-abigail",
+  abigail: "queen-abigail",
+  george: "george",
+  "fabunmi george": "george",
+  "george goodluck": "george",
+  fabunmi: "george",
+  olamide: "olamide",
+};
+
 export function findAdminBySlug(slug: string | null): AdminHonoree | null {
   if (!slug) return null;
   const normalized = slug.trim().toLowerCase();
+  const mappedSlug = ADMIN_ALIASES[normalized];
+  if (mappedSlug) {
+    return ADMIN_TEAM_2026.find((a) => a.slug === mappedSlug) ?? null;
+  }
   return (
     ADMIN_TEAM_2026.find(
       (a) => a.slug === normalized || a.name.toLowerCase() === normalized,
