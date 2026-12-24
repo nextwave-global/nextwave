@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Sparkles, Volume2, VolumeX } from "lucide-react";
+import Image from "next/image";
+import { Volume2, VolumeX } from "lucide-react";
 import {
   playBoxShake,
   playRevealChord,
@@ -165,7 +166,13 @@ export function GiftBoxReveal({
           className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.26em] mb-3"
           style={{ color: accentHex }}
         >
-          <Sparkles className="h-3.5 w-3.5" />
+          <Image
+            src="/logo.png"
+            alt="NextWave Global"
+            width={16}
+            height={16}
+            className="h-4 w-4 rounded-sm object-contain"
+          />
           {eyebrow}
         </p>
         <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
