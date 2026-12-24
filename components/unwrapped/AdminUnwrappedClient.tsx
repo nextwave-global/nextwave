@@ -227,7 +227,7 @@ export function AdminUnwrappedClient() {
           <p className="mt-5 text-sm sm:text-base text-[#c6beb3] leading-relaxed max-w-xl mx-auto">
             {focusAdmin
               ? focusAdmin.openingWhisper
-              : "Celebrating the amazing administrators who have contributed to building NextWave Global. People see the flyers and live events, so this is for the team behind them."}
+              : "Celebrating the amazing people who have contributed to building NextWave Global. People see the flyers and live events, so this is for the team behind them."}
           </p>
         </div>
       ),
