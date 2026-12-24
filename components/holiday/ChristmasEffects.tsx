@@ -250,7 +250,13 @@ export function ChristmasEffects() {
   const snowEnabled = useSnowEnabled();
   const pathname = usePathname();
 
-  if (!isChristmas || pathname.startsWith("/admin")) return null;
+  if (
+    !isChristmas ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/unwrapped")
+  ) {
+    return null;
+  }
 
   return (
     <>
