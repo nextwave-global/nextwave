@@ -43,7 +43,9 @@ export function GiftBoxReveal({
 
   useEffect(() => {
     return () => {
-      if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
+      if (openTimerRef.current !== null) {
+        window.clearTimeout(openTimerRef.current);
+      }
     };
   }, []);
 
@@ -99,11 +101,7 @@ export function GiftBoxReveal({
         : 0.28;
 
   return (
-    <div
-      className={`relative nw-story-h flex flex-col items-center justify-center px-6 py-12 overflow-hidden bg-[#080808] text-white transition-opacity duration-500 ${
-        opening ? "opacity-100" : "opacity-100"
-      }`}
-    >
+    <div className="relative nw-story-h flex flex-col items-center justify-center px-6 py-12 overflow-hidden bg-[#080808] text-white transition-opacity duration-500 opacity-100">
       {/* Animated ambient aurora spotlights */}
       <div
         aria-hidden="true"
@@ -190,7 +188,6 @@ export function GiftBoxReveal({
 
         {/* Box assembly */}
         <div
-          key={taps}
           className={`relative w-52 h-52 sm:w-60 sm:h-60 select-none ${wobbleClass}`}
         >
           {/* Radiant beam pouring out of the box once cracked/opened */}
@@ -251,7 +248,7 @@ export function GiftBoxReveal({
                 fill="#0d0d0d"
                 fillOpacity="0.24"
               />
-              {/* Ribbons tails */}
+              {/* Ribbon tails */}
               <path
                 d="M82 48L58 68L69 65L74 70L89 52"
                 fill={accentHex}
