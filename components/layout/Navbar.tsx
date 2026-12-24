@@ -76,7 +76,7 @@ export default function Navbar() {
               {isChristmas && <SantaHat />}
             </span>
             <span className="text-lg md:text-xl font-bold tracking-tighter text-white">
-              Nextwave{" "}
+              NextWave{" "}
               <span className="text-[#c9a84c] font-medium">Global</span>
             </span>
           </Link>
