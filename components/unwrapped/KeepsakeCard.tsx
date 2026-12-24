@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Crown, Download, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { Crown, Download } from "lucide-react";
 
 export interface KeepsakeCardPayload {
   eyebrow: string;
@@ -287,9 +288,12 @@ export function KeepsakeCard({
               style={{ color: card.accentHex }}
             />
           ) : (
-            <Sparkles
-              className="h-4 w-4 shrink-0"
-              style={{ color: card.accentHex }}
+            <Image
+              src="/logo.png"
+              alt="NextWave Global"
+              width={16}
+              height={16}
+              className="h-4 w-4 shrink-0 rounded-sm object-contain opacity-90"
             />
           )}
         </div>
