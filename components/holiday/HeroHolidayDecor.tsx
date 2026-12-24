@@ -80,7 +80,11 @@ function CrimsonDrop() {
 
 function EmeraldBauble() {
   return (
-    <svg viewBox="0 0 44 58" className="w-8 h-11 lg:w-10 lg:h-13" fill="none">
+    <svg
+      viewBox="0 0 44 58"
+      className="w-8 h-11 lg:w-10 lg:h-[52px]"
+      fill="none"
+    >
       <circle cx="22" cy="4" r="2.4" stroke="#c9a84c" strokeWidth="1.4" />
       <rect x="17" y="6.2" width="10" height="6" rx="1.5" fill="#c9a84c" />
       <circle
@@ -156,8 +160,8 @@ export function HeroHolidayDecor() {
 
       {/* Hanging ornaments framing the outer edges */}
       <HangingOrnament
-        className="hidden sm:flex left-[3%] lg:left-[5%] opacity-85"
-        cordHeight="h-24 lg:h-36"
+        className="hidden xl:flex left-[1.2%] opacity-85"
+        cordHeight="h-20"
         duration="6.2s"
         delay="-0.8s"
       >
@@ -165,8 +169,8 @@ export function HeroHolidayDecor() {
       </HangingOrnament>
 
       <HangingOrnament
-        className="hidden lg:flex left-[9%] opacity-75"
-        cordHeight="h-20"
+        className="hidden 2xl:flex left-[4.5%] opacity-80"
+        cordHeight="h-14"
         duration="7.4s"
         delay="-2.6s"
       >
@@ -174,8 +178,8 @@ export function HeroHolidayDecor() {
       </HangingOrnament>
 
       <HangingOrnament
-        className="hidden lg:flex right-[9%] opacity-80"
-        cordHeight="h-24"
+        className="hidden xl:flex right-[5%] opacity-90"
+        cordHeight="h-20"
         duration="6.8s"
         delay="-1.5s"
       >
@@ -183,8 +187,8 @@ export function HeroHolidayDecor() {
       </HangingOrnament>
 
       <HangingOrnament
-        className="hidden sm:flex right-[3%] lg:right-[4.5%] opacity-90 text-[#f0d98c]"
-        cordHeight="h-28 lg:h-40"
+        className="hidden sm:flex right-[2%] lg:right-[2.5%] opacity-90 text-[#f0d98c]"
+        cordHeight="h-28 lg:h-36"
         duration="8.0s"
         delay="-3.2s"
       >
