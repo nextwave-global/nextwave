@@ -7,14 +7,8 @@ import { GraduationCap, Menu, X } from "lucide-react";
 import { ChristmasGarland } from "../holiday/ChristmasGaland";
 import { SantaHat } from "../holiday/SantaHat";
 import { useHolidayPhase } from "@/hooks/useHoliday";
+import { NAV_LINKS } from "@/lib/navigation";
 import { SITE } from "@/lib/site";
-
-const NAV_LINKS = [
-  { label: "About", href: "/#about" },
-  { label: "Events", href: "/events" },
-  { label: "Stories", href: "/#testimonials" },
-  { label: "Library", href: "/library" },
-];
 
 function LiveBadge() {
   return (
@@ -81,7 +75,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-widest text-[#b8b0a8]">
+          <div className="hidden lg:flex items-center gap-7 text-xs font-semibold uppercase tracking-widest text-[#b8b0a8]">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.label}
@@ -104,7 +98,7 @@ export default function Navbar() {
           </div>
 
           <button
-            className="md:hidden text-[#b8b0a8] hover:text-[#c9a84c] transition p-2"
+            className="lg:hidden text-[#b8b0a8] hover:text-[#c9a84c] transition p-2"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
@@ -117,7 +111,7 @@ export default function Navbar() {
       </nav>
 
       {open && (
-        <div className="md:hidden fixed inset-x-0 top-16 bottom-0 z-40 bg-[#0d0d0d] overflow-y-auto">
+        <div className="lg:hidden fixed inset-x-0 top-16 md:top-20 bottom-0 z-40 bg-[#0d0d0d] overflow-y-auto">
           <div className="flex flex-col gap-1 p-6">
             {NAV_LINKS.map((link) => (
               <Link
