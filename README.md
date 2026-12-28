@@ -27,6 +27,7 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL editor
 | 0008      | testimonials                                            |
 | 0009      | `event-images` storage bucket                           |
 | 0010      | reminder tracking                                       |
+| 0011      | team applications                                       |
 
 ## Environment variables
 
