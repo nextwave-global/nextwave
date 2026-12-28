@@ -253,6 +253,51 @@ export const CAREER_ROLES: CareerRole[] = [
       ],
     },
   },
+  {
+    slug: "event-moderator",
+    title: "Event Moderator",
+    team: "Events & Experience",
+    open: true,
+    summary: "Host our events, guide the conversation and keep audiences involved.",
+    about: [
+      "The Event Moderator facilitates NextWave Global's online and physical events, ensuring smooth conversations, active audience participation and memorable learning experiences.",
+    ],
+    responsibilities: [
+      "Moderate online and physical events.",
+      "Introduce speakers and facilitate discussions.",
+      "Engage participants and manage audience interactions.",
+      "Maintain event flow and timing.",
+      "Prepare questions and discussion points.",
+      "Handle unexpected situations professionally.",
+      "Collaborate with the event team before and during programs.",
+    ],
+    requirements: [
+      "Strong verbal communication and public speaking skills.",
+      "Confidence in addressing an audience.",
+      "Good listening and interpersonal skills.",
+      "Ability to think quickly and adapt.",
+      "Time management and organizational skills.",
+      "Professionalism and willingness to prepare.",
+    ],
+    gains: [
+      "Public speaking and presentation experience.",
+      "Event facilitation and coordination skills.",
+      "Confidence engaging diverse audiences.",
+      "Experience interacting with professionals and speakers.",
+      "Improved communication and leadership abilities.",
+    ],
+    becoming: [
+      "A confident communicator capable of commanding a room, facilitating meaningful conversations and creating experiences that audiences remember.",
+    ],
+    assessment: {
+      scenario: [
+        "You are moderating a NextWave Global virtual event with an invited speaker.",
+        "Midway through the event, the speaker begins giving lengthy answers, audience engagement drops and the event starts running behind schedule.",
+        "How would you handle the situation professionally without making the speaker uncomfortable or losing the audience's attention?",
+        "Explain the steps you would take.",
+      ],
+    },
+  },
 ];
 
 export function getRole(slug: string): CareerRole | undefined {
