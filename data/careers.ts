@@ -165,6 +165,49 @@ export const CAREER_ROLES: CareerRole[] = [
       ],
     },
   },
+  {
+    slug: "instagram-social-media-manager",
+    title: "Instagram Social Media Manager",
+    team: "Publicity",
+    open: true,
+    summary: "Tell our story visually through posts, reels and stories.",
+    about: [
+      "The Instagram Social Media Manager manages NextWave Global's Instagram presence through visual storytelling, strategic content creation and audience engagement. The goal is to make our initiatives discoverable, relatable and engaging.",
+    ],
+    responsibilities: [
+      "Develop and execute Instagram content strategies.",
+      "Create content calendars for posts, reels and stories.",
+      "Collaborate with the graphics and video teams.",
+      "Manage audience engagement and interactions.",
+      "Promote NextWave initiatives and activities.",
+      "Monitor account performance and growth.",
+    ],
+    requirements: [
+      "Understanding of Instagram and its content formats.",
+      "Creativity and visual storytelling ability.",
+      "Good communication and writing skills.",
+      "Understanding of content trends and audience engagement.",
+      "Ability to plan and maintain consistency.",
+      "Experience managing an Instagram account is an advantage.",
+    ],
+    gains: [
+      "Practical Instagram management experience.",
+      "Content strategy and storytelling skills.",
+      "Understanding of brand positioning and audience growth.",
+      "Experience coordinating creative campaigns.",
+      "A portfolio demonstrating your social media management abilities.",
+    ],
+    becoming: [
+      "A social media strategist capable of transforming an ordinary brand page into an engaging digital community that attracts attention, builds trust and communicates value.",
+    ],
+    assessment: {
+      scenario: [
+        "NextWave Global wants its Instagram page to become a platform where students discover opportunities, connect with our initiatives and understand the impact we are creating.",
+        "Develop a one-week Instagram content plan containing at least four content ideas.",
+        "Explain the formats you would use (Reels, carousels, stories, etc.), the messages you want to communicate and how you would encourage audience interaction.",
+      ],
+    },
+  },
 ];
 
 export function getRole(slug: string): CareerRole | undefined {
