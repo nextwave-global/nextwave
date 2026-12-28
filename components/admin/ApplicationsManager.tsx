@@ -196,30 +196,30 @@ export function ApplicationsManager() {
           ))}
         </div>
         <div className="flex gap-2 flex-wrap">
-        <select
-          aria-label="Sort applications"
-          value={sort}
-          onChange={(e) =>
-            setSort(e.target.value === "score" ? "score" : "newest")
-          }
-          className="px-4 py-2 bg-[#1a1a1a] border border-[#333333] rounded-lg text-sm text-white"
-        >
-          <option value="newest">Newest first</option>
-          <option value="score">Highest score first</option>
-        </select>
-        <select
-          aria-label="Filter by role"
-          value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value)}
-          className="px-4 py-2 bg-[#1a1a1a] border border-[#333333] rounded-lg text-sm text-white"
-        >
-          <option value="">All roles</option>
-          {CAREER_ROLES.map((role) => (
-            <option key={role.slug} value={role.slug}>
-              {role.title}
-            </option>
-          ))}
-        </select>
+          <select
+            aria-label="Sort applications"
+            value={sort}
+            onChange={(e) =>
+              setSort(e.target.value === "score" ? "score" : "newest")
+            }
+            className="px-4 py-2 bg-[#1a1a1a] border border-[#333333] rounded-lg text-sm text-white"
+          >
+            <option value="newest">Newest first</option>
+            <option value="score">Highest score first</option>
+          </select>
+          <select
+            aria-label="Filter by role"
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            className="px-4 py-2 bg-[#1a1a1a] border border-[#333333] rounded-lg text-sm text-white"
+          >
+            <option value="">All roles</option>
+            {CAREER_ROLES.map((role) => (
+              <option key={role.slug} value={role.slug}>
+                {role.title}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
