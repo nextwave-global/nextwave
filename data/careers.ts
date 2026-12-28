@@ -208,6 +208,51 @@ export const CAREER_ROLES: CareerRole[] = [
       ],
     },
   },
+  {
+    slug: "community-manager",
+    title: "Community Manager",
+    team: "Community",
+    open: true,
+    summary: "Help members feel connected, informed and motivated to take part.",
+    about: [
+      "The Community Manager is responsible for building, managing and nurturing the NextWave Global community. This person ensures that members feel connected, informed, involved and motivated to participate in our initiatives.",
+    ],
+    responsibilities: [
+      "Manage NextWave Global's community platforms.",
+      "Welcome and onboard new members.",
+      "Encourage meaningful conversations and participation.",
+      "Communicate important updates and opportunities.",
+      "Organize engagement activities and community initiatives.",
+      "Gather feedback and understand members' needs.",
+      "Maintain a healthy and welcoming community environment.",
+    ],
+    requirements: [
+      "Strong interpersonal and communication skills.",
+      "Good organizational and people-management abilities.",
+      "Patience, emotional intelligence and problem-solving skills.",
+      "Ability to encourage participation and build relationships.",
+      "Proactiveness and consistency.",
+      "Previous community management experience is an advantage.",
+    ],
+    gains: [
+      "Community-building and management experience.",
+      "People management and leadership skills.",
+      "Conflict resolution and problem-solving abilities.",
+      "Experience managing a growing student network.",
+      "Opportunities to build meaningful relationships.",
+    ],
+    becoming: [
+      "A community builder capable of bringing people together, nurturing relationships, creating belonging and turning a group of individuals into a thriving community.",
+    ],
+    assessment: {
+      scenario: [
+        "NextWave Global has a community of 400 students, but only a small percentage actively participate in discussions and programs.",
+        "You have been appointed Community Manager.",
+        "What would you do during your first 30 days to increase participation, create a stronger sense of belonging and make members see genuine value in remaining part of the community?",
+        "Give us at least three practical initiatives you would implement.",
+      ],
+    },
+  },
 ];
 
 export function getRole(slug: string): CareerRole | undefined {
