@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GraduationCap, Menu, X } from "lucide-react";
 import { ChristmasGarland } from "../holiday/ChristmasGaland";
 import { SantaHat } from "../holiday/SantaHat";
 import { useHolidayPhase } from "@/hooks/useHoliday";
-import { NAV_LINKS } from "@/lib/navigation";
+import { isCurrentPage, NAV_LINKS } from "@/lib/navigation";
 import { SITE } from "@/lib/site";
 
 function LiveBadge() {
@@ -20,6 +21,7 @@ function LiveBadge() {
 }
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const phase = useHolidayPhase();
@@ -80,7 +82,10 @@ export default function Navbar() {
               <Link
                 key={link.label}
                 href={link.href}
-                className="hover:text-[#c9a84c] transition-colors"
+                aria-current={
+                  isCurrentPage(pathname, link.href) ? "page" : undefined
+                }
+                className="py-2 border-b-2 border-transparent hover:text-[#c9a84c] transition-colors aria-[current=page]:text-[#c9a84c] aria-[current=page]:border-[#c9a84c]"
               >
                 {link.label}
               </Link>
@@ -118,7 +123,10 @@ export default function Navbar() {
                 key={link.label}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="py-4 px-4 text-sm font-semibold uppercase tracking-widest text-[#b8b0a8] hover:text-[#c9a84c] hover:bg-[#1a1a1a] rounded-xl transition"
+                aria-current={
+                  isCurrentPage(pathname, link.href) ? "page" : undefined
+                }
+                className="py-4 px-4 text-sm font-semibold uppercase tracking-widest text-[#b8b0a8] hover:text-[#c9a84c] hover:bg-[#1a1a1a] rounded-xl transition aria-[current=page]:text-[#c9a84c] aria-[current=page]:bg-[#1a1a1a]"
               >
                 {link.label}
               </Link>
