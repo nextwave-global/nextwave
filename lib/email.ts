@@ -185,6 +185,24 @@ export async function sendApplicationReceivedEmail(
   });
 }
 
+export async function sendApplicationAdminNotification(
+  o: ApplicationEmailOptions,
+): Promise<void> {
+  await sendToAdmins({
+    subject: `New application: ${o.fullName} (${o.roleTitle})`,
+    idempotencyKey: o.idempotencyKey,
+    html: shell(`
+      <h2>New application</h2>
+      ${section("Applicant", [
+        ["Name", o.fullName],
+        ["Email", o.email],
+        ["Role", o.roleTitle],
+      ])}
+      <p><a href="${escapeHtml(appBaseUrl())}/admin/applications" style="${BUTTON}">Review application</a></p>
+    `),
+  });
+}
+
 /* ---------- transport (Sequenzy) ---------- */
 
 let client: Sequenzy | null = null;
