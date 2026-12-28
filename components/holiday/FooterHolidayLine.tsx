@@ -1,11 +1,14 @@
 "use client";
 
-import { TreePine } from "lucide-react";
-import { useFestiveSeason } from "@/hooks/useHoliday";
+import { Sparkles, TreePine } from "lucide-react";
+import { useHolidayPhase } from "@/hooks/useHoliday";
 
 export function FooterHolidayLine() {
-  const isFestive = useFestiveSeason();
-  if (!isFestive) return null;
+  const phase = useHolidayPhase();
+  if (!phase) return null;
+
+  const isNewYear = phase === "new-year";
+  const Icon = isNewYear ? Sparkles : TreePine;
 
   return (
     <div className="fade-in mt-8 flex flex-col items-center gap-2.5 text-center">
@@ -15,12 +18,14 @@ export function FooterHolidayLine() {
       >
         <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#c9a84c]/40 to-[#c9a84c]/60" />
         <span className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#c9a84c]/35 bg-[#c9a84c]/10 p-1.5">
-          <TreePine className="h-4 w-4 text-[#c9a84c]" strokeWidth={1.75} />
+          <Icon className="h-4 w-4 text-[#c9a84c]" strokeWidth={1.75} />
         </span>
         <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#c9a84c]/40 to-[#c9a84c]/60" />
       </div>
       <p className="text-xs font-medium tracking-wide text-[#c9a84c]">
-        Merry Christmas &amp; a bright New Year from NextWave Global
+        {isNewYear
+          ? "Happy New Year from NextWave Global"
+          : "Merry Christmas & a bright New Year from NextWave Global"}
       </p>
     </div>
   );
