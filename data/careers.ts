@@ -122,6 +122,49 @@ export const CAREER_ROLES: CareerRole[] = [
       ],
     },
   },
+  {
+    slug: "x-social-media-manager",
+    title: "X Social Media Manager",
+    team: "Publicity",
+    open: true,
+    summary: "Run our X account, start conversations and grow an engaged audience.",
+    about: [
+      "The X Social Media Manager is responsible for managing NextWave Global's presence on X, creating conversations around student development, opportunities, innovation and other relevant topics while growing an engaged audience.",
+    ],
+    responsibilities: [
+      "Develop and publish engaging tweets.",
+      "Create content calendars and maintain posting consistency.",
+      "Participate in relevant conversations and trending discussions.",
+      "Engage with followers, communities and relevant accounts.",
+      "Promote NextWave programs and initiatives.",
+      "Monitor engagement and identify content opportunities.",
+    ],
+    requirements: [
+      "Excellent writing and communication skills.",
+      "Understanding of how X works.",
+      "Creativity and ability to develop engaging content.",
+      "Awareness of relevant conversations and trends.",
+      "Consistency and willingness to experiment.",
+      "Previous experience managing an X account is an advantage.",
+    ],
+    gains: [
+      "Social media management experience.",
+      "Stronger copywriting and communication skills.",
+      "Understanding of audience psychology and online conversations.",
+      "Experience growing and managing a brand account.",
+      "A portfolio of real-world social media campaigns.",
+    ],
+    becoming: [
+      "A digital communicator who knows how to capture attention, start meaningful conversations, build an audience and make a brand relevant in the digital space.",
+    ],
+    assessment: {
+      scenario: [
+        "NextWave Global wants to build a stronger presence on X and become a recognizable voice in conversations around student development, innovation and opportunities.",
+        "Develop five tweet ideas for NextWave Global that could attract students, encourage conversations and grow our audience.",
+        "Explain the thinking behind your content ideas and how you would encourage engagement.",
+      ],
+    },
+  },
 ];
 
 export function getRole(slug: string): CareerRole | undefined {
