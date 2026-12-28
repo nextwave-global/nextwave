@@ -28,6 +28,7 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL editor
 | 0009      | `event-images` storage bucket                           |
 | 0010      | reminder tracking                                       |
 | 0011      | team applications                                       |
+| 0012      | admin scores and notes on applications                  |
 
 ## Environment variables
 
@@ -36,7 +37,7 @@ See `.env.example`. Missing Supabase variables will fail the build; add them in 
 ## How it works
 
 - **Public:** homepage (`/`), events (`/events`, `/events/[slug]`), library, careers, help.
-- **Careers:** roles live in `data/careers.ts`. Set `open: false` on a role to stop taking applications. The form posts to `/api/applications`, and admins review at `/admin/applications`.
+- **Careers:** roles live in `data/careers.ts`. Set `open: false` on a role to stop taking applications. The form posts to `/api/applications`, and admins review and score at `/admin/applications` (criteria are in `lib/scoring.ts`).
 - **Seasonal theme:** Christmas visuals run December 1-26 and New Year ones December 27 to January 5 (Lagos time), then switch themselves off. Override with `NEXT_PUBLIC_HOLIDAY_THEME`.
 - **Registration:** `POST /api/registration`. Free events email the meeting link immediately; paid events show bank details and a reference, and the link is emailed after an admin verifies payment.
 - **Meeting links** are never public. `/api/meeting/[token]` redirects only for verified (or free) registrants.
