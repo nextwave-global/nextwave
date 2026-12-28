@@ -253,7 +253,9 @@ export function ChristmasEffects() {
   if (
     !isFestive ||
     pathname.startsWith("/admin") ||
-    pathname.startsWith("/unwrapped")
+    pathname.startsWith("/unwrapped") ||
+    // Snow is distracting while someone is writing an application
+    pathname.startsWith("/careers/apply")
   ) {
     return null;
   }
