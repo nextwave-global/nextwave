@@ -169,6 +169,22 @@ async function sendToAdmins(o: {
   );
 }
 
+export async function sendApplicationReceivedEmail(
+  o: ApplicationEmailOptions,
+): Promise<void> {
+  await sendEmail({
+    to: o.email,
+    subject: `Application received: ${o.roleTitle}`,
+    idempotencyKey: o.idempotencyKey,
+    html: shell(`
+      <h2>We've got your application</h2>
+      <p>Hi ${escapeHtml(o.fullName)},</p>
+      <p>Thank you for applying to join NextWave Global as <strong>${escapeHtml(o.roleTitle)}</strong>.</p>
+      <p>Our team will review your application and contact you using the details you gave us.</p>
+    `),
+  });
+}
+
 /* ---------- transport (Sequenzy) ---------- */
 
 let client: Sequenzy | null = null;
