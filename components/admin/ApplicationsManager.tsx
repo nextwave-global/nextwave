@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, Trash2 } from "lucide-react";
+import { ScorePanel } from "@/components/admin/ScorePanel";
 import { CAREER_ROLES, getRole } from "@/data/careers";
+import { MAX_TOTAL, totalScore, type Scores } from "@/lib/scoring";
 import type { AdminApplication } from "@/types/admin";
 import type { ApplicationStatus } from "@/types/db";
 
@@ -126,6 +128,20 @@ export function ApplicationsManager() {
       (prev) => prev.map((x) => (x.id === a.id ? { ...x, status } : x)),
     );
 
+  const saveScore = (a: AdminApplication, scores: Scores, reviewNote: string) =>
+    act(
+      a.id,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scores, reviewNote }),
+      },
+      (prev) =>
+        prev.map((x) =>
+          x.id === a.id ? { ...x, scores, reviewNote: reviewNote || null } : x,
+        ),
+    );
+
   const remove = (a: AdminApplication) => {
     if (!confirm(`Delete the application from ${a.fullName}?`)) return;
     return act(a.id, { method: "DELETE" }, (prev) =>
@@ -227,12 +243,26 @@ export function ApplicationsManager() {
                     {new Date(a.createdAt).toLocaleDateString()}
                   </p>
                 </div>
-                <span
-                  aria-hidden="true"
-                  className="text-[#c9a84c] text-lg leading-none transition-transform group-open:rotate-45"
-                >
-                  +
-                </span>
+                <div className="flex items-center gap-4 shrink-0">
+                  <span className="text-sm text-[#b8b0a8]">
+                    {totalScore(a.scores) === null ? (
+                      "Not scored"
+                    ) : (
+                      <>
+                        <strong className="text-white">
+                          {totalScore(a.scores)}
+                        </strong>{" "}
+                        / {MAX_TOTAL}
+                      </>
+                    )}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="text-[#c9a84c] text-lg leading-none transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </div>
               </summary>
 
               <div className="px-5 pb-5 space-y-5">
@@ -253,6 +283,12 @@ export function ApplicationsManager() {
                 <Answer title="Previous experience" text={a.experience} />
                 <Answer title="Portfolio" text={a.portfolio} />
                 <Answer title="Assessment response" text={a.assessment} />
+
+                <ScorePanel
+                  application={a}
+                  busy={busyId === a.id}
+                  onSave={(scores, note) => saveScore(a, scores, note)}
+                />
 
                 <div className="flex items-center justify-between gap-3 flex-wrap border-t border-[#333333] pt-4">
                   <label className="flex items-center gap-2 text-xs text-[#b8b0a8]">
