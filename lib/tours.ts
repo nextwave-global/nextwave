@@ -20,7 +20,7 @@ const REGISTRATIONS: Tour = {
     {
       target: "admin-nav",
       title: "Move between sections",
-      body: "Registrations is where attendees and payments live. Events is where you create and edit events. Testimonials is where you approve what appears on the site.",
+      body: "Registrations is where attendees and payments live. Events is where you create and edit events. Testimonials is where you approve what appears on the site. Applications is where you review people applying to join the team.",
     },
     {
       target: "reg-stats",
@@ -89,12 +89,33 @@ const TESTIMONIALS: Tour = {
   ],
 };
 
+const APPLICATIONS: Tour = {
+  id: "applications",
+  steps: [
+    {
+      title: "Applications",
+      body: "People apply from the Careers page. Each application lands here, and only admins can see it.",
+    },
+    {
+      target: "app-filters",
+      title: "Narrow the list",
+      body: "New is your to-do list. Use the role menu to compare everyone who applied for the same role.",
+    },
+    {
+      target: "app-list",
+      title: "Review each one",
+      body: "Open an application to read the answers, then set its status. Applicants are not emailed when you change it, so contact them yourself.",
+    },
+  ],
+};
+
 export function tourForPath(pathname: string): Tour | null {
   if (pathname === "/admin" || pathname.startsWith("/admin/registrations")) {
     return REGISTRATIONS;
   }
   if (pathname.startsWith("/admin/events")) return EVENTS;
   if (pathname.startsWith("/admin/testimonials")) return TESTIMONIALS;
+  if (pathname.startsWith("/admin/applications")) return APPLICATIONS;
   return null;
 }
 
