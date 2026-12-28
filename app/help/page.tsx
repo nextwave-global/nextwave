@@ -67,6 +67,10 @@ const FAQ = [
     a: "Yes. If you're registered (and your payment is verified, for paid events), we email you a reminder with your meeting link within 24 hours of the event starting.",
   },
   {
+    q: "How do I join the NextWave team?",
+    a: "Open Careers in the menu, choose a role and tap Apply for this role. You'll answer one short assessment. Your draft is saved on your device, so you can finish it later.",
+  },
+  {
     q: "How do I send my payment receipt?",
     a: "After you register for a paid event, tap Send receipt on WhatsApp on the event page (or in your email). It opens a chat with us with your name, event and payment reference already filled in. Just attach your receipt.",
   },
