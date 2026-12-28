@@ -99,12 +99,12 @@ const APPLICATIONS: Tour = {
     {
       target: "app-filters",
       title: "Narrow the list",
-      body: "New is your to-do list. Use the role menu to compare everyone who applied for the same role.",
+      body: "New is your to-do list. Pick a role and sort by highest score to compare everyone who applied for it.",
     },
     {
       target: "app-list",
       title: "Review each one",
-      body: "Open an application to read the answers, then set its status. Applicants are not emailed when you change it, so contact them yourself.",
+      body: "Open an application to read the answers, give points out of 10 for each criterion, then set its status. Applicants are not emailed when you change it, so contact them yourself.",
     },
   ],
 };
