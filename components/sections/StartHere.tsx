@@ -55,11 +55,11 @@ export default function StartHere() {
       <div className="max-w-6xl mx-auto">
         <h2
           id="start-heading"
-          className="text-2xl md:text-3xl font-bold text-white mb-6 px-4 sm:px-5"
+          className="text-2xl md:text-3xl font-bold text-white mb-6"
         >
           What would you like to do?
         </h2>
-        <ul className="grid sm:grid-cols-2 gap-2">
+        <ul className="grid sm:grid-cols-2 gap-2 -mx-4 sm:-mx-5">
           {PATHS.map(({ title, body, href, icon: Icon, external }) => {
             const content = (
               <>
