@@ -1,13 +1,25 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { isChristmasSeason } from "@/lib/holiday";
+import { getHolidayPhase, type HolidayPhase } from "@/lib/holiday";
 
 const SNOW_KEY = "nw_snow_enabled";
 const snowListeners = new Set<() => void>();
 
-const noopSubscribe = () => () => {};
+const PHASE_CHECK_MS = 60_000;
+
 const getServerFalse = () => false;
+const getServerPhase = (): HolidayPhase => null;
+
+/** Re-check the date so a tab left open changes with the season. */
+function subscribePhase(onChange: () => void) {
+  const timer = window.setInterval(onChange, PHASE_CHECK_MS);
+  document.addEventListener("visibilitychange", onChange);
+  return () => {
+    window.clearInterval(timer);
+    document.removeEventListener("visibilitychange", onChange);
+  };
+}
 
 function subscribeSnow(onChange: () => void) {
   snowListeners.add(onChange);
@@ -38,13 +50,18 @@ export function setSnowEnabled(enabled: boolean): void {
   snowListeners.forEach((listener) => listener());
 }
 
-/** Hydration-safe season check that works on both ISR and static pages. */
-export function useChristmasSeason(): boolean {
+/** Hydration-safe holiday phase that works on both ISR and static pages. */
+export function useHolidayPhase(): HolidayPhase {
   return useSyncExternalStore(
-    noopSubscribe,
-    () => isChristmasSeason(),
-    getServerFalse,
+    subscribePhase,
+    () => getHolidayPhase(),
+    getServerPhase,
   );
+}
+
+/** True while any festive visuals should show. */
+export function useFestiveSeason(): boolean {
+  return useHolidayPhase() !== null;
 }
 
 /** Hydration-safe snow toggle preference persisted in localStorage. */

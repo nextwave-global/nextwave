@@ -1,7 +1,7 @@
 "use client";
 
 import { Snowflake } from "lucide-react";
-import { useChristmasSeason } from "@/hooks/useHoliday";
+import { useFestiveSeason } from "@/hooks/useHoliday";
 
 const SPARKLES = [
   { top: "18%", left: "14%", size: 12, delay: -0.4, duration: 3.1 },
@@ -145,8 +145,8 @@ function HangingOrnament({
 }
 
 export function HeroHolidayDecor() {
-  const isChristmas = useChristmasSeason();
-  if (!isChristmas) return null;
+  const isFestive = useFestiveSeason();
+  if (!isFestive) return null;
 
   return (
     <div
@@ -216,8 +216,8 @@ export function HeroHolidayDecor() {
 }
 
 export function HeroHolidayBadge() {
-  const isChristmas = useChristmasSeason();
-  if (!isChristmas) return null;
+  const isFestive = useFestiveSeason();
+  if (!isFestive) return null;
 
   return (
     <span className="fade-in inline-flex items-center gap-1.5 rounded-full border border-[#c9a84c]/35 bg-[#c9a84c]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#f0d98c] whitespace-nowrap">

@@ -1,11 +1,11 @@
 "use client";
 
 import { TreePine } from "lucide-react";
-import { useChristmasSeason } from "@/hooks/useHoliday";
+import { useFestiveSeason } from "@/hooks/useHoliday";
 
 export function FooterHolidayLine() {
-  const isChristmas = useChristmasSeason();
-  if (!isChristmas) return null;
+  const isFestive = useFestiveSeason();
+  if (!isFestive) return null;
 
   return (
     <div className="fade-in mt-8 flex flex-col items-center gap-2.5 text-center">

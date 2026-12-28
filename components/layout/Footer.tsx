@@ -5,7 +5,7 @@ import { ArrowUp, Lock, Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { FooterHolidayLine } from "@/components/holiday/FooterHolidayLine";
-import { useChristmasSeason } from "@/hooks/useHoliday";
+import { useFestiveSeason } from "@/hooks/useHoliday";
 import { SITE } from "@/lib/site";
 
 const FOOTER_LINKS = [
@@ -23,13 +23,13 @@ const SOCIALS = [
 ];
 
 export default function Footer() {
-  const isChristmas = useChristmasSeason();
+  const isFestive = useFestiveSeason();
 
   return (
     <footer className="border-t border-white/10 bg-[#090909] text-white">
       <div
         className={`mx-auto max-w-6xl px-5 pt-10 sm:px-6 md:pt-12 ${
-          isChristmas ? "pb-20" : "pb-10 md:pb-12"
+          isFestive ? "pb-20" : "pb-10 md:pb-12"
         }`}
       >
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">

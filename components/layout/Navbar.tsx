@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { GraduationCap, Menu, X } from "lucide-react";
 import { ChristmasGarland } from "../holiday/ChristmasGaland";
 import { SantaHat } from "../holiday/SantaHat";
-import { useChristmasSeason } from "@/hooks/useHoliday";
+import { useFestiveSeason } from "@/hooks/useHoliday";
 import { SITE } from "@/lib/site";
 
 const NAV_LINKS = [
@@ -28,7 +28,7 @@ function LiveBadge() {
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const isChristmas = useChristmasSeason();
+  const isFestive = useFestiveSeason();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -73,7 +73,7 @@ export default function Navbar() {
                 className="w-9 h-9 md:w-10 md:h-10"
                 priority
               />
-              {isChristmas && <SantaHat />}
+              {isFestive && <SantaHat />}
             </span>
             <span className="text-lg md:text-xl font-bold tracking-tighter text-white">
               NextWave{" "}
@@ -113,7 +113,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        {isChristmas && !open && <ChristmasGarland />}
+        {isFestive && !open && <ChristmasGarland />}
       </nav>
 
       {open && (

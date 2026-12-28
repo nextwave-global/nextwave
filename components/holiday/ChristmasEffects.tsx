@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Snowflake } from "lucide-react";
 import {
   setSnowEnabled,
-  useChristmasSeason,
+  useFestiveSeason,
   useSnowEnabled,
 } from "@/hooks/useHoliday";
 
@@ -246,12 +246,12 @@ function SnowCanvas() {
 }
 
 export function ChristmasEffects() {
-  const isChristmas = useChristmasSeason();
+  const isFestive = useFestiveSeason();
   const snowEnabled = useSnowEnabled();
   const pathname = usePathname();
 
   if (
-    !isChristmas ||
+    !isFestive ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/unwrapped")
   ) {
