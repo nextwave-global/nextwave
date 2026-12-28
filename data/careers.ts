@@ -66,6 +66,62 @@ export const CAREER_ROLES: CareerRole[] = [
       ],
     },
   },
+  {
+    slug: "project-manager",
+    title: "Project Manager",
+    team: "Operations",
+    open: true,
+    summary: "Turn ideas into well-run initiatives, even when resources are limited.",
+    about: [
+      "The Project Manager is responsible for turning NextWave Global's ideas into actionable initiatives while ensuring that projects are properly planned, coordinated and executed.",
+      "This person must be resourceful and strategic, capable of finding alternative ways to achieve organizational goals when resources are limited. They will work closely with the CEO to identify challenges, develop practical solutions and ensure that initiatives do not stall because of financial or operational constraints.",
+    ],
+    responsibilities: [
+      "Develop project plans, timelines and execution strategies.",
+      "Coordinate the planning and implementation of NextWave initiatives.",
+      "Monitor project progress and ensure team members fulfil their responsibilities.",
+      "Identify potential challenges and develop practical solutions.",
+      "Explore cost-effective alternatives when project funding is unavailable.",
+      "Identify opportunities for partnerships, collaborations, sponsorships and in-kind support.",
+      "Recommend ways to reduce operational costs without compromising quality.",
+      "Monitor resource allocation and ensure available resources are used effectively.",
+      "Provide regular project updates and reports to leadership.",
+    ],
+    requirements: [
+      "Strong organizational and project management skills.",
+      "Strategic thinking and problem-solving abilities.",
+      "Resourcefulness and ability to work with limited resources.",
+      "Ability to identify opportunities and develop practical solutions.",
+      "Good communication and team coordination skills.",
+      "Initiative, accountability and attention to detail.",
+      "Ability to make decisions based on available resources.",
+    ],
+    gains: [
+      "Practical project and operations management experience.",
+      "Strategic thinking and resource management skills.",
+      "Experience coordinating teams and organizational initiatives.",
+      "Exposure to partnership development and resource mobilization.",
+      "Experience solving real organizational challenges.",
+      "Opportunity to work closely with organizational leadership.",
+    ],
+    becoming: [
+      "A resourceful project leader who knows how to turn ideas into reality, manage limited resources, solve operational challenges and make things happen even when the odds are not favourable.",
+      "Someone who understands that the absence of funding should inspire better strategy, not automatically bring progress to a halt.",
+    ],
+    assessment: {
+      scenario: [
+        "NextWave Global wants to organize a student development initiative across three university campuses. However, the organization currently has limited funds and cannot afford all the expenses associated with executing the initiative.",
+        "You have been appointed Project Manager.",
+        "How would you approach this situation to ensure the initiative can still happen without placing unnecessary financial pressure on the organization?",
+      ],
+      points: [
+        "How you would identify which expenses are essential and which can be eliminated.",
+        "How you would explore alternative resources, partnerships and collaborations.",
+        "How you would organize the team and distribute responsibilities.",
+        "What creative strategies you would introduce to achieve the initiative's objectives with limited funding.",
+      ],
+    },
+  },
 ];
 
 export function getRole(slug: string): CareerRole | undefined {
