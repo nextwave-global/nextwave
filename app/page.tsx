@@ -1,5 +1,6 @@
 import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/sections/Hero";
+import StartHere from "@/components/sections/StartHere";
 import About from "@/components/sections/About";
 import Events from "@/components/sections/Events";
 import Testimonials from "@/components/sections/Testimonials";
@@ -65,6 +66,7 @@ export default async function Home() {
       <main className="min-h-screen bg-[#0d0d0d] overflow-x-hidden">
         <Navbar />
         <Hero event={featured} stats={{ eventsHosted, students }} />
+        <StartHere />
         <About />
         <Events events={otherEvents} hasFeatured={!!featured} />
         <Testimonials testimonials={testimonials} events={attendedEvents} />
