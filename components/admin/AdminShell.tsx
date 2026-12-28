@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
   MessageSquare,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { GuidedTour } from "@/components/tour/GuidedTour";
@@ -19,6 +20,7 @@ const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/admin", label: "Registrations", icon: LayoutDashboard },
   { href: "/admin/events", label: "Events", icon: CalendarDays },
   { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquare },
+  { href: "/admin/applications", label: "Applications", icon: Users },
 ];
 
 function isActive(pathname: string, href: string) {
