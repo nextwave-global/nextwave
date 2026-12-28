@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { CAREER_ROLES } from "@/data/careers";
 import { getAllEvents } from "@/lib/events-server";
 
 export const revalidate = 3600;
@@ -31,6 +32,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.5,
     },
+    {
+      url: `${base}/careers`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    ...CAREER_ROLES.filter((role) => role.open).map((role) => ({
+      url: `${base}/careers/${role.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
   ];
 
   try {
