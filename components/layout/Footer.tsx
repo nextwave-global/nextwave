@@ -6,15 +6,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { FooterHolidayLine } from "@/components/holiday/FooterHolidayLine";
 import { useFestiveSeason } from "@/hooks/useHoliday";
+import { NAV_LINKS } from "@/lib/navigation";
 import { SITE } from "@/lib/site";
-
-const FOOTER_LINKS = [
-  { label: "About", href: "/#about" },
-  { label: "Events", href: "/events" },
-  { label: "Library", href: "/library" },
-  { label: "Stories", href: "/#testimonials" },
-  { label: "Help", href: "/help" },
-];
 
 const SOCIALS = [
   { label: "LinkedIn", url: SITE.socials.linkedin },
@@ -78,7 +71,7 @@ export default function Footer() {
               aria-label="Footer navigation"
               className="flex flex-wrap gap-x-6 gap-y-1 text-sm font-medium text-[#aaa39a]"
             >
-              {FOOTER_LINKS.map((link) => (
+              {NAV_LINKS.map((link) => (
                 <Link
                   key={link.label}
                   href={link.href}
