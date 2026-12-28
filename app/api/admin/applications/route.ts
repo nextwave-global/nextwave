@@ -7,7 +7,7 @@ export async function GET() {
     const { data, error } = await supabaseAdmin
       .from("applications")
       .select(
-        "id, role_slug, full_name, email, phone, university, course, level, experience, motivation, assessment, portfolio, availability, status, created_at",
+        "id, role_slug, full_name, email, phone, university, course, level, experience, motivation, assessment, portfolio, availability, status, score_assessment, score_experience, score_motivation, review_note, created_at",
       )
       .order("created_at", { ascending: false });
     if (error) throw error;
@@ -27,6 +27,12 @@ export async function GET() {
       portfolio: r.portfolio,
       availability: r.availability,
       status: r.status,
+      scores: {
+        assessment: r.score_assessment,
+        experience: r.score_experience,
+        motivation: r.score_motivation,
+      },
+      reviewNote: r.review_note,
       createdAt: r.created_at,
     }));
 

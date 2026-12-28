@@ -1,3 +1,4 @@
+import type { Scores } from "@/lib/scoring";
 import type {
   ApplicationStatus,
   PaymentStatus,
@@ -45,5 +46,7 @@ export interface AdminApplication {
   portfolio: string | null;
   availability: string;
   status: ApplicationStatus;
+  scores: Scores;
+  reviewNote: string | null;
   createdAt: string;
 }
