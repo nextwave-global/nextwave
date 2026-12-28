@@ -298,6 +298,51 @@ export const CAREER_ROLES: CareerRole[] = [
       ],
     },
   },
+  {
+    slug: "video-editor",
+    title: "Video Editor",
+    team: "Creative",
+    open: true,
+    summary: "Turn raw footage into videos that show what NextWave is about.",
+    about: [
+      "The Video Editor is responsible for transforming raw footage, ideas and stories into engaging video content that communicates NextWave Global's activities, initiatives and impact.",
+    ],
+    responsibilities: [
+      "Edit promotional and social media videos.",
+      "Produce event highlights and recap videos.",
+      "Create engaging short-form video content.",
+      "Incorporate appropriate music, transitions, captions and effects.",
+      "Collaborate with the publicity and creative teams.",
+      "Ensure video content aligns with NextWave's brand identity.",
+      "Deliver quality content within agreed timelines.",
+    ],
+    requirements: [
+      "Proficiency in video editing tools such as CapCut, Premiere Pro or DaVinci Resolve.",
+      "Understanding of video storytelling and pacing.",
+      "Creativity and attention to detail.",
+      "Ability to work with raw footage and creative briefs.",
+      "Willingness to learn and improve.",
+      "Previous editing experience or samples of work are an advantage.",
+    ],
+    gains: [
+      "Practical video production experience.",
+      "Storytelling and editing skills.",
+      "Opportunity to build a creative portfolio.",
+      "Experience producing content for an established initiative.",
+      "Collaboration experience with a creative and communications team.",
+    ],
+    becoming: [
+      "A visual storyteller capable of turning ordinary footage into compelling stories that capture attention, communicate emotion and make people connect with a brand.",
+    ],
+    assessment: {
+      scenario: [
+        "NextWave Global has footage from a recent student event. The footage includes speakers, audience reactions, learning sessions and interactions among participants.",
+        "You have been asked to turn the footage into a 60-second promotional video that makes people who missed the event wish they had attended.",
+        "Explain how you would structure the video, the opening hook you would use, the editing style, music direction and closing message.",
+      ],
+      note: "You may also submit a previous editing sample.",
+    },
+  },
 ];
 
 export function getRole(slug: string): CareerRole | undefined {
