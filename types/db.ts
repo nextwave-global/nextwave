@@ -115,3 +115,5 @@ export interface PublicTestimonial {
   isFeatured: boolean;
   eventTitle: string | null;
 }
+
+export type ApplicationStatus = "new" | "shortlisted" | "accepted" | "rejected";
