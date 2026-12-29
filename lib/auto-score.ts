@@ -97,7 +97,13 @@ function parseResult(text: string): Omit<AutoScore, "scoredAt"> {
 }
 
 async function requestScore(role: CareerRole, answers: Answers) {
-  const client = new Anthropic({ timeout: TIMEOUT_MS, maxRetries: 0 });
+  const client = new Anthropic({
+    apiKey: process.env.ANTHROPIC_API_KEY?.trim(),
+    // Use this project's key only, never another sign-in on the machine
+    authToken: null,
+    timeout: TIMEOUT_MS,
+    maxRetries: 0,
+  });
 
   const response = await client.beta.messages.create({
     model: MODEL,
