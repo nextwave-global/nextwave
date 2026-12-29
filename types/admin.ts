@@ -1,4 +1,4 @@
-import type { Scores } from "@/lib/scoring";
+import type { AutoScore, Scores } from "@/lib/scoring";
 import type {
   ApplicationStatus,
   PaymentStatus,
@@ -48,5 +48,6 @@ export interface AdminApplication {
   status: ApplicationStatus;
   scores: Scores;
   reviewNote: string | null;
+  autoScore: AutoScore | null;
   createdAt: string;
 }
