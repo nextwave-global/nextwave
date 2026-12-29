@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { getRole } from "@/data/careers";
 import { parseApplication, validateApplication } from "@/lib/applications";
 import {
@@ -59,35 +59,35 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // The application is saved; email problems must not undo it
+    // The application is saved, so answer now and email afterwards. Making
+    // people wait invites a reload, which left a sent form filled in.
     const details = {
       fullName: input.fullName,
       email: input.email,
       roleTitle: role.title,
     };
-    const [received, notified] = await Promise.allSettled([
-      sendApplicationReceivedEmail({
-        ...details,
-        idempotencyKey: `application-received:${data.id}`,
-      }),
-      sendApplicationAdminNotification({
-        ...details,
-        idempotencyKey: `application-admin:${data.id}`,
-      }),
-    ]);
-    for (const result of [received, notified]) {
-      if (result.status === "rejected") {
-        console.error(
-          `[applications] email failed for application ${data.id}:`,
-          result.reason,
-        );
+    after(async () => {
+      const results = await Promise.allSettled([
+        sendApplicationReceivedEmail({
+          ...details,
+          idempotencyKey: `application-received:${data.id}`,
+        }),
+        sendApplicationAdminNotification({
+          ...details,
+          idempotencyKey: `application-admin:${data.id}`,
+        }),
+      ]);
+      for (const result of results) {
+        if (result.status === "rejected") {
+          console.error(
+            `[applications] email failed for application ${data.id}:`,
+            result.reason,
+          );
+        }
       }
-    }
-
-    return NextResponse.json({
-      success: true,
-      emailSent: received.status === "fulfilled",
     });
+
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error("[applications] fatal:", error);
     return NextResponse.json(
