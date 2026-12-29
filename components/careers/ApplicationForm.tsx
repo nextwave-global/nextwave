@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CheckCircle, Loader2, Send } from "lucide-react";
+import { Loader2, Send } from "lucide-react";
 import { AssessmentBrief } from "@/components/careers/AssessmentBrief";
 import { controlProps, Field } from "@/components/careers/fields";
 import { CAREER_ROLES, getRole } from "@/data/careers";
@@ -72,28 +72,24 @@ function FormBody({
   const [answers, setAnswers] = useState<Record<string, string>>(draft.answers);
   const [website, setWebsite] = useState(""); // honeypot
   const [errors, setErrors] = useState<ApplicationErrors>({});
-  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState("");
-  const [emailSent, setEmailSent] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const doneRef = useRef<HTMLHeadingElement>(null);
+  // Only changes made since the last send are worth keeping as a draft
   const edited = useRef(false);
+  const router = useRouter();
 
   const role = getRole(fields.roleSlug);
   const assessment = answers[fields.roleSlug] ?? "";
 
   useEffect(() => {
-    if (!edited.current || state === "sent") return;
+    if (!edited.current) return;
     const timer = setTimeout(
       () => saveDraft({ fields: { ...fields }, answers }),
       400,
     );
     return () => clearTimeout(timer);
-  }, [fields, answers, state]);
-
-  useEffect(() => {
-    if (state === "sent") doneRef.current?.focus();
-  }, [state]);
+  }, [fields, answers]);
 
   const clearError = (name: string) =>
     setErrors((prev) => ({ ...prev, [name]: undefined }));
@@ -120,9 +116,14 @@ function FormBody({
     if (first instanceof HTMLElement) first.focus();
   };
 
+  const forgetDraft = () => {
+    edited.current = false;
+    clearDraft();
+  };
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (state === "sending") return;
+    if (sending) return;
     setFormError("");
 
     const input = parseApplication({ ...fields, assessment });
@@ -133,7 +134,7 @@ function FormBody({
       return;
     }
 
-    setState("sending");
+    setSending(true);
     try {
       const res = await fetch("/api/applications", {
         method: "POST",
@@ -143,15 +144,17 @@ function FormBody({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (data.fields) showErrors(data.fields);
+        // We already have this application, so don't keep a copy here
+        if (res.status === 409) forgetDraft();
         throw new Error(
           data.error || "Could not send your application. Please try again.",
         );
       }
-      clearDraft();
-      setEmailSent(Boolean(data.emailSent));
-      setState("sent");
+      forgetDraft();
+      // Replace, so Back doesn't return to a form that was already sent
+      router.replace(`/careers/apply/sent?role=${input.roleSlug}`);
     } catch (err) {
-      setState("idle");
+      setSending(false);
       setFormError(
         err instanceof TypeError
           ? "We couldn't reach the server. Check your connection and try again."
@@ -161,33 +164,6 @@ function FormBody({
       );
     }
   };
-
-  if (state === "sent") {
-    return (
-      <div className="bg-[#1a1a1a] border border-[#c9a84c]/30 rounded-2xl p-8 text-center">
-        <CheckCircle className="w-12 h-12 text-[#c9a84c] mx-auto mb-4" />
-        <h2
-          ref={doneRef}
-          tabIndex={-1}
-          className="text-2xl font-bold text-white mb-2"
-        >
-          Application sent
-        </h2>
-        <p className="text-[#b8b0a8] mb-6">
-          Thank you for applying to be our {role?.title}.{" "}
-          {emailSent
-            ? "We've emailed you a confirmation. If you can't see it, check your spam folder."
-            : "We've saved your application and will contact you using the details you gave us."}
-        </p>
-        <Link
-          href="/events"
-          className="inline-flex items-center justify-center px-6 py-3 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] font-bold rounded-full text-sm transition-all active:scale-95"
-        >
-          Browse our events
-        </Link>
-      </div>
-    );
-  }
 
   const input = (
     name: keyof Fields,
@@ -389,10 +365,10 @@ function FormBody({
         </div>
         <button
           type="submit"
-          disabled={state === "sending"}
+          disabled={sending}
           className="w-full py-4 bg-[#c9a84c] hover:bg-[#a8873a] text-[#0d0d0d] font-bold rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 active:scale-95"
         >
-          {state === "sending" ? (
+          {sending ? (
             <>
               <Loader2 className="w-5 h-5 animate-spin" /> Sending...
             </>
