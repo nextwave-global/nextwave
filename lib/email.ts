@@ -39,6 +39,13 @@ export interface AdminNotificationOptions {
   idempotencyKey: string;
 }
 
+export interface ApplicationEmailOptions {
+  fullName: string;
+  email: string;
+  roleTitle: string;
+  idempotencyKey: string;
+}
+
 /* ---------- public API ---------- */
 
 export async function sendRegistrationEmail(
@@ -124,12 +131,6 @@ export async function sendReminderEmail(
 export async function sendAdminNotification(
   o: AdminNotificationOptions,
 ): Promise<void> {
-  const admins = (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (admins.length === 0) return;
-
   const html = shell(`
     <h2>New registration</h2>
     ${section("Attendee", [
@@ -143,17 +144,63 @@ export async function sendAdminNotification(
     <p><a href="${escapeHtml(appBaseUrl())}/admin" style="${BUTTON}">Open dashboard</a></p>
   `);
 
+  await sendToAdmins({
+    subject: `New registration: ${o.fullName} (${o.eventTitle})`,
+    idempotencyKey: o.idempotencyKey,
+    html,
+  });
+}
+
+async function sendToAdmins(o: {
+  subject: string;
+  html: string;
+  idempotencyKey: string;
+}): Promise<void> {
+  const admins = (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   // One send per admin so each gets its own idempotency key
   await Promise.all(
     admins.map((admin, i) =>
-      sendEmail({
-        to: admin,
-        subject: `New registration: ${o.fullName} (${o.eventTitle})`,
-        idempotencyKey: `${o.idempotencyKey}:${i}`,
-        html,
-      }),
+      sendEmail({ ...o, to: admin, idempotencyKey: `${o.idempotencyKey}:${i}` }),
     ),
   );
+}
+
+export async function sendApplicationReceivedEmail(
+  o: ApplicationEmailOptions,
+): Promise<void> {
+  await sendEmail({
+    to: o.email,
+    subject: `Application received: ${o.roleTitle}`,
+    idempotencyKey: o.idempotencyKey,
+    html: shell(`
+      <h2>We've got your application</h2>
+      <p>Hi ${escapeHtml(o.fullName)},</p>
+      <p>Thank you for applying to join NextWave Global as <strong>${escapeHtml(o.roleTitle)}</strong>.</p>
+      <p>Our team will review your application and contact you using the details you gave us.</p>
+    `),
+  });
+}
+
+export async function sendApplicationAdminNotification(
+  o: ApplicationEmailOptions,
+): Promise<void> {
+  await sendToAdmins({
+    subject: `New application: ${o.fullName} (${o.roleTitle})`,
+    idempotencyKey: o.idempotencyKey,
+    html: shell(`
+      <h2>New application</h2>
+      ${section("Applicant", [
+        ["Name", o.fullName],
+        ["Email", o.email],
+        ["Role", o.roleTitle],
+      ])}
+      <p><a href="${escapeHtml(appBaseUrl())}/admin/applications" style="${BUTTON}">Review application</a></p>
+    `),
+  });
 }
 
 /* ---------- transport (Sequenzy) ---------- */

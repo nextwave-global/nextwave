@@ -13,12 +13,18 @@ const ENV_NAMES = [
   "SEQUENZY_FROM_EMAIL",
   "ADMIN_EMAILS",
   "CRON_SECRET",
+  "ANTHROPIC_API_KEY",
   "NEXT_PUBLIC_BASE_URL",
   "NEXT_PUBLIC_ACADEMY_URL",
   "NEXT_PUBLIC_WHATSAPP_NUMBER",
 ] as const;
 
-const TABLES = ["events_with_status", "events", "registrations"] as const;
+const TABLES = [
+  "events_with_status",
+  "events",
+  "registrations",
+  "applications",
+] as const;
 
 export async function GET() {
   const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;

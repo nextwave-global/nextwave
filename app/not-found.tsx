@@ -20,7 +20,7 @@ export default function NotFound() {
             Page not found
           </h1>
           <p className="text-[#b8b0a8] mb-8">
-            That page doesn&apos;t exist, or the event may have been removed.
+            That page doesn&apos;t exist, or it may have been removed.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
