@@ -8,13 +8,6 @@ export const SCORE_CRITERIA = [
 export type ScoreKey = (typeof SCORE_CRITERIA)[number]["key"];
 export type Scores = Record<ScoreKey, number | null>;
 
-/** A suggestion from automatic scoring. The admin's own scores take priority. */
-export interface AutoScore {
-  scores: Scores;
-  summary: string;
-  scoredAt: string;
-}
-
 export const MAX_SCORE = 10;
 export const MAX_TOTAL = MAX_SCORE * SCORE_CRITERIA.length;
 export const MAX_NOTE = 1000;
@@ -38,15 +31,4 @@ export function totalScore(scores: Scores): number | null {
     total += score;
   }
   return total;
-}
-
-/** The admin's total once complete, otherwise the automatic one. */
-export function rankingScore(a: {
-  scores: Scores;
-  autoScore: AutoScore | null;
-}): { total: number; automatic: boolean } | null {
-  const own = totalScore(a.scores);
-  if (own !== null) return { total: own, automatic: false };
-  const auto = a.autoScore ? totalScore(a.autoScore.scores) : null;
-  return auto === null ? null : { total: auto, automatic: true };
 }

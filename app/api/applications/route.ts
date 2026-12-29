@@ -1,15 +1,11 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { getRole } from "@/data/careers";
-import { autoScoreApplication, autoScoreEnabled } from "@/lib/auto-score";
 import { parseApplication, validateApplication } from "@/lib/applications";
 import {
   sendApplicationAdminNotification,
   sendApplicationReceivedEmail,
 } from "@/lib/email";
 import { supabaseAdmin } from "@/lib/supabase-server";
-
-// Leaves time for automatic scoring after the applicant has their answer
-export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
   try {
@@ -63,7 +59,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // The application is saved, so answer now and email and score afterwards. Making
+    // The application is saved, so answer now and email afterwards. Making
     // people wait invites a reload, which left a sent form filled in.
     const details = {
       fullName: input.fullName,
@@ -80,12 +76,11 @@ export async function POST(request: NextRequest) {
           ...details,
           idempotencyKey: `application-admin:${data.id}`,
         }),
-        autoScoreEnabled() ? autoScoreApplication(data.id) : null,
       ]);
       for (const result of results) {
         if (result.status === "rejected") {
           console.error(
-            `[applications] follow-up failed for application ${data.id}:`,
+            `[applications] email failed for application ${data.id}:`,
             result.reason,
           );
         }
