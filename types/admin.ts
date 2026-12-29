@@ -1,4 +1,9 @@
-import type { PaymentStatus, TestimonialStatus} from "@/types/db";
+import type { AutoScore, Scores } from "@/lib/scoring";
+import type {
+  ApplicationStatus,
+  PaymentStatus,
+  TestimonialStatus,
+} from "@/types/db";
 
 export interface AdminRegistration {
   id: string;
@@ -24,4 +29,25 @@ export interface AdminTestimonial {
   createdAt: string;
   reviewedAt: string | null;
   eventTitle: string | null;
+}
+
+export interface AdminApplication {
+  id: string;
+  roleSlug: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  university: string;
+  course: string;
+  level: string;
+  experience: string | null;
+  motivation: string;
+  assessment: string;
+  portfolio: string | null;
+  availability: string;
+  status: ApplicationStatus;
+  scores: Scores;
+  reviewNote: string | null;
+  autoScore: AutoScore | null;
+  createdAt: string;
 }

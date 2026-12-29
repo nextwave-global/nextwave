@@ -2,19 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GraduationCap, Menu, X } from "lucide-react";
 import { ChristmasGarland } from "../holiday/ChristmasGaland";
 import { SantaHat } from "../holiday/SantaHat";
-import { useChristmasSeason } from "@/hooks/useHoliday";
+import { useHolidayPhase } from "@/hooks/useHoliday";
+import { isCurrentPage, NAV_LINKS } from "@/lib/navigation";
 import { SITE } from "@/lib/site";
-
-const NAV_LINKS = [
-  { label: "About", href: "/#about" },
-  { label: "Events", href: "/events" },
-  { label: "Stories", href: "/#testimonials" },
-  { label: "Library", href: "/library" },
-];
 
 function LiveBadge() {
   return (
@@ -26,9 +21,10 @@ function LiveBadge() {
 }
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const isChristmas = useChristmasSeason();
+  const phase = useHolidayPhase();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -73,7 +69,7 @@ export default function Navbar() {
                 className="w-9 h-9 md:w-10 md:h-10"
                 priority
               />
-              {isChristmas && <SantaHat />}
+              {phase === "christmas" && <SantaHat />}
             </span>
             <span className="text-lg md:text-xl font-bold tracking-tighter text-white">
               NextWave{" "}
@@ -81,12 +77,15 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-widest text-[#b8b0a8]">
+          <div className="hidden lg:flex items-center gap-7 text-xs font-semibold uppercase tracking-widest text-[#b8b0a8]">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
-                className="hover:text-[#c9a84c] transition-colors"
+                aria-current={
+                  isCurrentPage(pathname, link.href) ? "page" : undefined
+                }
+                className="py-2 border-b-2 border-transparent hover:text-[#c9a84c] transition-colors aria-[current=page]:text-[#c9a84c] aria-[current=page]:border-[#c9a84c]"
               >
                 {link.label}
               </Link>
@@ -104,7 +103,7 @@ export default function Navbar() {
           </div>
 
           <button
-            className="md:hidden text-[#b8b0a8] hover:text-[#c9a84c] transition p-2"
+            className="lg:hidden text-[#b8b0a8] hover:text-[#c9a84c] transition p-2"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
@@ -113,18 +112,21 @@ export default function Navbar() {
           </button>
         </div>
 
-        {isChristmas && !open && <ChristmasGarland />}
+        {phase && !open && <ChristmasGarland />}
       </nav>
 
       {open && (
-        <div className="md:hidden fixed inset-x-0 top-16 bottom-0 z-40 bg-[#0d0d0d] overflow-y-auto">
+        <div className="lg:hidden fixed inset-x-0 top-16 md:top-20 bottom-0 z-40 bg-[#0d0d0d] overflow-y-auto">
           <div className="flex flex-col gap-1 p-6">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="py-4 px-4 text-sm font-semibold uppercase tracking-widest text-[#b8b0a8] hover:text-[#c9a84c] hover:bg-[#1a1a1a] rounded-xl transition"
+                aria-current={
+                  isCurrentPage(pathname, link.href) ? "page" : undefined
+                }
+                className="py-4 px-4 text-sm font-semibold uppercase tracking-widest text-[#b8b0a8] hover:text-[#c9a84c] hover:bg-[#1a1a1a] rounded-xl transition aria-[current=page]:text-[#c9a84c] aria-[current=page]:bg-[#1a1a1a]"
               >
                 {link.label}
               </Link>
