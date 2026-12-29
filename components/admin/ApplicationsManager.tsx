@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 import { ScorePanel } from "@/components/admin/ScorePanel";
 import { CAREER_ROLES, getRole } from "@/data/careers";
-import { MAX_TOTAL, totalScore, type Scores } from "@/lib/scoring";
+import { MAX_TOTAL, rankingScore, type AutoScore, type Scores } from "@/lib/scoring";
 import type { AdminApplication } from "@/types/admin";
 import type { ApplicationStatus } from "@/types/db";
 
@@ -66,6 +66,7 @@ export function ApplicationsManager() {
   const [tab, setTab] = useState<Tab>("new");
   const [roleFilter, setRoleFilter] = useState("");
   const [sort, setSort] = useState<"newest" | "score">("newest");
+  const [scoringId, setScoringId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -103,7 +104,7 @@ export function ApplicationsManager() {
     sort === "score"
       ? [...inTab].sort(
           (a, b) =>
-            (totalScore(b.scores) ?? -1) - (totalScore(a.scores) ?? -1),
+            (rankingScore(b)?.total ?? -1) - (rankingScore(a)?.total ?? -1),
         )
       : inTab;
 
@@ -150,6 +151,30 @@ export function ApplicationsManager() {
           x.id === a.id ? { ...x, scores, reviewNote: reviewNote || null } : x,
         ),
     );
+
+  const autoScore = async (a: AdminApplication) => {
+    setScoringId(a.id);
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/applications/${a.id}/auto-score`, {
+        method: "POST",
+      });
+      const data: { autoScore?: AutoScore; error?: string } = await res
+        .json()
+        .catch(() => ({}));
+      const result = data.autoScore;
+      if (!res.ok || !result) {
+        throw new Error(data.error || "Automatic scoring failed");
+      }
+      setItems((prev) =>
+        prev.map((x) => (x.id === a.id ? { ...x, autoScore: result } : x)),
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Automatic scoring failed");
+    } finally {
+      setScoringId(null);
+    }
+  };
 
   const remove = (a: AdminApplication) => {
     if (!confirm(`Delete the application from ${a.fullName}?`)) return;
@@ -240,107 +265,111 @@ export function ApplicationsManager() {
         )
       ) : (
         <div data-tour="app-list" className="space-y-3">
-          {visible.map((a) => (
-            <details
-              key={a.id}
-              className="group bg-[#1a1a1a] border border-[#333333] rounded-xl open:border-[#c9a84c]/40"
-            >
-              <summary className="cursor-pointer list-none p-5 flex items-start justify-between gap-3 [&::-webkit-details-marker]:hidden">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-white font-semibold">
-                      {a.fullName}
+          {visible.map((a) => {
+            const score = rankingScore(a);
+            return (
+              <details
+                key={a.id}
+                className="group bg-[#1a1a1a] border border-[#333333] rounded-xl open:border-[#c9a84c]/40"
+              >
+                <summary className="cursor-pointer list-none p-5 flex items-start justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-white font-semibold">
+                        {a.fullName}
+                      </span>
+                      <span
+                        className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${STATUS_STYLES[a.status]}`}
+                      >
+                        {STATUS_LABELS[a.status]}
+                      </span>
+                    </div>
+                    <p className="text-sm text-[#c9a84c] mt-0.5">
+                      {roleTitle(a.roleSlug)}
+                    </p>
+                    <p className="text-xs text-[#b8b0a8] mt-1">
+                      {a.university} · {a.level} · Applied{" "}
+                      {new Date(a.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-4 shrink-0">
+                    <span className="text-sm text-[#b8b0a8]">
+                      {score ? (
+                        <>
+                          {score.automatic && "Auto "}
+                          <strong className="text-white">{score.total}</strong> /{" "}
+                          {MAX_TOTAL}
+                        </>
+                      ) : (
+                        "Not scored"
+                      )}
                     </span>
                     <span
-                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${STATUS_STYLES[a.status]}`}
+                      aria-hidden="true"
+                      className="text-[#c9a84c] text-lg leading-none transition-transform group-open:rotate-45"
                     >
-                      {STATUS_LABELS[a.status]}
+                      +
                     </span>
                   </div>
-                  <p className="text-sm text-[#c9a84c] mt-0.5">
-                    {roleTitle(a.roleSlug)}
-                  </p>
-                  <p className="text-xs text-[#b8b0a8] mt-1">
-                    {a.university} · {a.level} · Applied{" "}
-                    {new Date(a.createdAt).toLocaleDateString()}
-                  </p>
-                </div>
-                <div className="flex items-center gap-4 shrink-0">
-                  <span className="text-sm text-[#b8b0a8]">
-                    {totalScore(a.scores) === null ? (
-                      "Not scored"
-                    ) : (
-                      <>
-                        <strong className="text-white">
-                          {totalScore(a.scores)}
-                        </strong>{" "}
-                        / {MAX_TOTAL}
-                      </>
-                    )}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="text-[#c9a84c] text-lg leading-none transition-transform group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </div>
-              </summary>
+                </summary>
 
-              <div className="px-5 pb-5 space-y-5">
-                <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm border-t border-[#333333] pt-4">
-                  {[
-                    ["Email", a.email],
-                    ["Phone", a.phone],
-                    ["Course", a.course],
-                    ["Availability", a.availability],
-                  ].map(([label, value]) => (
-                    <div key={label} className="min-w-0">
-                      <dt className="text-xs text-[#b8b0a8]">{label}</dt>
-                      <dd className="text-white break-words">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <Answer title="Why they want to join" text={a.motivation} />
-                <Answer title="Previous experience" text={a.experience} />
-                <Answer title="Portfolio" text={a.portfolio} />
-                <Answer title="Assessment response" text={a.assessment} />
+                <div className="px-5 pb-5 space-y-5">
+                  <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm border-t border-[#333333] pt-4">
+                    {[
+                      ["Email", a.email],
+                      ["Phone", a.phone],
+                      ["Course", a.course],
+                      ["Availability", a.availability],
+                    ].map(([label, value]) => (
+                      <div key={label} className="min-w-0">
+                        <dt className="text-xs text-[#b8b0a8]">{label}</dt>
+                        <dd className="text-white break-words">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <Answer title="Why they want to join" text={a.motivation} />
+                  <Answer title="Previous experience" text={a.experience} />
+                  <Answer title="Portfolio" text={a.portfolio} />
+                  <Answer title="Assessment response" text={a.assessment} />
 
-                <ScorePanel
-                  application={a}
-                  busy={busyId === a.id}
-                  onSave={(scores, note) => saveScore(a, scores, note)}
-                />
+                  <ScorePanel
+                    application={a}
+                    busy={busyId === a.id}
+                    scoring={scoringId === a.id}
+                    onSave={(scores, note) => saveScore(a, scores, note)}
+                    onAutoScore={() => autoScore(a)}
+                  />
 
-                <div className="flex items-center justify-between gap-3 flex-wrap border-t border-[#333333] pt-4">
-                  <label className="flex items-center gap-2 text-xs text-[#b8b0a8]">
-                    Status
-                    <select
-                      value={a.status}
+                  <div className="flex items-center justify-between gap-3 flex-wrap border-t border-[#333333] pt-4">
+                    <label className="flex items-center gap-2 text-xs text-[#b8b0a8]">
+                      Status
+                      <select
+                        value={a.status}
+                        disabled={busyId === a.id}
+                        onChange={(e) =>
+                          setStatus(a, e.target.value as ApplicationStatus)
+                        }
+                        className="px-3 py-2 bg-[#0d0d0d] border border-[#333333] rounded-lg text-sm text-white disabled:opacity-50"
+                      >
+                        {STATUSES.map((status) => (
+                          <option key={status} value={status}>
+                            {STATUS_LABELS[status]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button
+                      onClick={() => remove(a)}
                       disabled={busyId === a.id}
-                      onChange={(e) =>
-                        setStatus(a, e.target.value as ApplicationStatus)
-                      }
-                      className="px-3 py-2 bg-[#0d0d0d] border border-[#333333] rounded-lg text-sm text-white disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-red-400 hover:bg-red-500/10 rounded-lg disabled:opacity-50"
                     >
-                      {STATUSES.map((status) => (
-                        <option key={status} value={status}>
-                          {STATUS_LABELS[status]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button
-                    onClick={() => remove(a)}
-                    disabled={busyId === a.id}
-                    className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-red-400 hover:bg-red-500/10 rounded-lg disabled:opacity-50"
-                  >
-                    <Trash2 size={14} /> Delete
-                  </button>
+                      <Trash2 size={14} /> Delete
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </details>
-          ))}
+              </details>
+            );
+          })}
         </div>
       )}
     </div>

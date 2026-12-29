@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AutoScorePanel } from "@/components/admin/AutoScorePanel";
 import {
   MAX_NOTE,
   MAX_SCORE,
@@ -16,11 +17,15 @@ const POINTS = Array.from({ length: MAX_SCORE + 1 }, (_, n) => n);
 export function ScorePanel({
   application,
   busy,
+  scoring,
   onSave,
+  onAutoScore,
 }: {
   application: AdminApplication;
   busy: boolean;
+  scoring: boolean;
   onSave: (scores: Scores, reviewNote: string) => void;
+  onAutoScore: () => void;
 }) {
   const savedNote = application.reviewNote ?? "";
   const [scores, setScores] = useState<Scores>(application.scores);
@@ -36,6 +41,13 @@ export function ScorePanel({
       aria-label={`Score for ${application.fullName}`}
       className="bg-[#0d0d0d] border border-[#333333] rounded-xl p-4 space-y-4"
     >
+      <AutoScorePanel
+        autoScore={application.autoScore}
+        scoring={scoring}
+        onScore={onAutoScore}
+        onUse={setScores}
+      />
+
       <div className="flex items-baseline justify-between gap-3">
         <h4 className="text-sm font-bold text-white">Your score</h4>
         <p className="text-sm text-[#b8b0a8]">
