@@ -104,7 +104,7 @@ const APPLICATIONS: Tour = {
     {
       target: "app-list",
       title: "Review each one",
-      body: "Open an application to read the answers, check the automatic score, give your own points out of 10 for each criterion, then set its status. Your score replaces the automatic one in the list. Applicants are not emailed when you change it, so contact them yourself.",
+      body: "Open an application to read the answers, give points out of 10 for each criterion, then set its status. Applicants are not emailed when you change it, so contact them yourself.",
     },
   ],
 };
