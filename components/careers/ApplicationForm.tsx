@@ -379,8 +379,10 @@ function FormBody({
           )}
         </button>
         <p className="text-xs text-[#b8b0a8] leading-relaxed">
-          Only the NextWave Global team sees your application. Your draft is
-          saved on this device until you send it. Need help? Email{" "}
+          Our team reads every application and makes the decision. We may use an
+          AI service (Claude, by Anthropic) to suggest a first score from your
+          written answers; we don&apos;t send it your contact details. Your
+          draft stays on this device until you send it. Need help? Email{" "}
           <a
             href={`mailto:${SITE.email}`}
             className="text-[#c9a84c] hover:underline break-all"
