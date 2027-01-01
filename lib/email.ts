@@ -1,5 +1,6 @@
 import "server-only";
 import Sequenzy from "sequenzy";
+import { SITE } from "@/lib/site";
 
 export interface RegistrationEmailOptions {
   email: string;
@@ -44,6 +45,14 @@ export interface ApplicationEmailOptions {
   email: string;
   roleTitle: string;
   idempotencyKey: string;
+}
+
+export interface InterviewEmailOptions extends ApplicationEmailOptions {
+  date: string;
+  time: string;
+  /** A meeting link or a physical place */
+  place: string;
+  message: string;
 }
 
 /* ---------- public API ---------- */
@@ -199,6 +208,37 @@ export async function sendApplicationAdminNotification(
         ["Role", o.roleTitle],
       ])}
       <p><a href="${escapeHtml(appBaseUrl())}/admin/applications" style="${BUTTON}">Review application</a></p>
+    `),
+  });
+}
+
+export async function sendInterviewEmail(
+  o: InterviewEmailOptions,
+): Promise<void> {
+  const isLink = /^https?:\/\/\S+$/i.test(o.place);
+  const message = escapeHtml(o.message).replace(/\r?\n/g, "<br>");
+
+  await sendEmail({
+    to: o.email,
+    subject: `Interview invitation: ${o.roleTitle}`,
+    idempotencyKey: o.idempotencyKey,
+    html: shell(`
+      <h2>You're invited to an interview</h2>
+      <p>Hi ${escapeHtml(o.fullName)},</p>
+      <p>Thank you for applying to join NextWave Global as <strong>${escapeHtml(o.roleTitle)}</strong>. We'd like to talk with you.</p>
+      ${section("Interview details", [
+        ["Date", o.date],
+        ["Time", o.time],
+        ["Where", isLink ? "Online" : o.place],
+      ])}
+      ${message ? `<p>${message}</p>` : ""}
+      ${
+        isLink
+          ? `<p style="text-align:center;margin:28px 0;"><a href="${escapeHtml(o.place)}" style="${BUTTON}">Join the interview</a></p>
+             <p style="font-size:12px;color:#6b7280;word-break:break-all;">Or open this link: ${escapeHtml(o.place)}</p>`
+          : ""
+      }
+      <p>If you can't make this time or have a question, email us at <a href="mailto:${SITE.email}">${SITE.email}</a>.</p>
     `),
   });
 }
