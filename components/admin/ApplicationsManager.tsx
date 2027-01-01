@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, Trash2 } from "lucide-react";
+import { InterviewInvite } from "@/components/admin/InterviewInvite";
 import { ScorePanel } from "@/components/admin/ScorePanel";
 import { CAREER_ROLES, getRole } from "@/data/careers";
 import { MAX_TOTAL, totalScore, type Scores } from "@/lib/scoring";
@@ -310,6 +311,15 @@ export function ApplicationsManager() {
                   application={a}
                   busy={busyId === a.id}
                   onSave={(scores, note) => saveScore(a, scores, note)}
+                />
+
+                <InterviewInvite
+                  application={a}
+                  onSent={(sent) =>
+                    setItems((prev) =>
+                      prev.map((x) => (x.id === a.id ? { ...x, ...sent } : x)),
+                    )
+                  }
                 />
 
                 <div className="flex items-center justify-between gap-3 flex-wrap border-t border-[#333333] pt-4">

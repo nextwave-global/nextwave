@@ -104,7 +104,7 @@ const APPLICATIONS: Tour = {
     {
       target: "app-list",
       title: "Review each one",
-      body: "Open an application to read the answers, give points out of 10 for each criterion, then set its status. Applicants are not emailed when you change it, so contact them yourself.",
+      body: "Open an application to read the answers, give points out of 10 for each criterion, then set its status. Applicants are not emailed when you change it. Use Invite to interview to email them a date, time and link.",
     },
   ],
 };
