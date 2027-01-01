@@ -46,6 +46,8 @@ export interface AdminApplication {
   portfolio: string | null;
   availability: string;
   status: ApplicationStatus;
+  interviewAt: string | null;
+  interviewSentAt: string | null;
   scores: Scores;
   reviewNote: string | null;
   createdAt: string;

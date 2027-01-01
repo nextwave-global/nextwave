@@ -6,9 +6,8 @@ export async function GET() {
   try {
     const { data, error } = await supabaseAdmin
       .from("applications")
-      .select(
-        "id, role_slug, full_name, email, phone, university, course, level, experience, motivation, assessment, portfolio, availability, status, score_assessment, score_experience, score_motivation, review_note, created_at",
-      )
+      // "*" keeps this page working when a migration hasn't been run yet
+      .select("*")
       .order("created_at", { ascending: false });
     if (error) throw error;
 
@@ -33,6 +32,8 @@ export async function GET() {
         motivation: r.score_motivation,
       },
       reviewNote: r.review_note,
+      interviewAt: r.interview_at ?? null,
+      interviewSentAt: r.interview_sent_at ?? null,
       createdAt: r.created_at,
     }));
 
