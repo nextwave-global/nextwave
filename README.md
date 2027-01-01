@@ -29,6 +29,7 @@ Run the files in `supabase/migrations/` in order in the Supabase SQL editor
 | 0010      | reminder tracking                                       |
 | 0011      | team applications                                       |
 | 0012      | admin scores and notes on applications                  |
+| 0014      | interview invitations                                   |
 
 ## Environment variables
 
